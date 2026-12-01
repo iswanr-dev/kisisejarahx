@@ -1,0 +1,1954 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Jejak Peradaban | Media Belajar Sejarah Interaktif Kelas X - SMA IT Al Ishlah Gorontalo</title>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Plus Jakarta Sans & Amiri (untuk teks Arab) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind Custom Configuration -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            arabic: ['"Amiri"', 'serif'],
+          },
+          colors: {
+            emeraldDeep: '#064e3b',
+            emeraldMid: '#047857',
+            goldWarm: '#d97706',
+            parchment: '#faf8f4',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* Pengaturan dasar dan animasi halus */
+    body {
+      background-color: #faf8f4;
+      color: #1e293b;
+      overflow-x: hidden;
+    }
+
+    .arabic-text {
+      font-family: 'Amiri', serif;
+      line-height: 2.1;
+    }
+
+    .fade-in {
+      animation: fadeIn 0.35s ease-out forwards;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .pulse-ring {
+      animation: pulseRing 2s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+    }
+
+    @keyframes pulseRing {
+      0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(217, 119, 6, 0.7); }
+      70% { transform: scale(1); box-shadow: 0 0 0 12px rgba(217, 119, 6, 0); }
+      100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(217, 119, 6, 0); }
+    }
+
+    /* Pola geometris Islami halus untuk header */
+    .islamic-pattern {
+      background-image: radial-gradient(rgba(255, 255, 255, 0.12) 1.5px, transparent 1.5px);
+      background-size: 22px 22px;
+    }
+  </style>
+</head>
+<body class="font-sans antialiased min-h-screen flex flex-col">
+
+  <!-- ==================== TOP NAVIGATION & GAMIFICATION HUD ==================== -->
+  <header class="sticky top-0 z-40 bg-emerald-950/95 backdrop-blur-md text-white shadow-lg border-b border-emerald-800/60">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Logo & Judul -->
+      <button onclick="navigateHome()" class="flex items-center gap-3 text-left group focus:outline-none">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center shadow-md group-hover:scale-105 transition">
+          <svg class="w-6 h-6 text-emerald-950" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="font-extrabold text-base sm:text-lg tracking-tight leading-tight">JEJAK PERADABAN</h1>
+          <p class="text-[11px] sm:text-xs text-emerald-200/90 font-medium">Sejarah Kelas X • SMA IT Al Ishlah Gorontalo</p>
+        </div>
+      </button>
+
+      <!-- Gamification HUD -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <!-- XP & Level Pill -->
+        <div class="flex items-center gap-2 bg-emerald-900/90 border border-emerald-700/70 rounded-xl px-3 py-1.5">
+          <span class="text-amber-400 font-extrabold text-sm" id="hud-xp">0 XP</span>
+          <span class="hidden md:inline text-emerald-600">|</span>
+          <span class="hidden md:inline text-xs font-semibold text-emerald-100" id="hud-rank">Penjelajah Pemula</span>
+        </div>
+
+        <!-- Tombol Lencana -->
+        <button onclick="openModal('modal-badges')" class="p-2 sm:px-3 sm:py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-amber-200 text-xs font-semibold flex items-center gap-1.5 transition" title="Lihat Lencana & Progres">
+          <span>🏅</span>
+          <span class="hidden sm:inline">Lencana</span>
+          <span id="hud-badge-count" class="bg-amber-400 text-emerald-950 rounded-full px-1.5 py-0.5 text-[10px] font-bold">0/5</span>
+        </button>
+
+        <!-- Tombol Jurnal Ibrah -->
+        <button onclick="openModal('modal-journal')" class="p-2 sm:px-3 sm:py-1.5 rounded-xl bg-emerald-800 hover:bg-emerald-700 border border-emerald-600 text-emerald-100 text-xs font-semibold flex items-center gap-1.5 transition" title="Jurnal Ibrah">
+          <span>📖</span>
+          <span class="hidden sm:inline">Jurnal Ibrah</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Global Progress Bar -->
+    <div class="w-full h-1.5 bg-emerald-900">
+      <div id="global-progress-bar" class="h-full bg-gradient-to-r from-amber-400 via-amber-500 to-emerald-400 transition-all duration-500" style="width: 0%;"></div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN CONTENT CONTAINER ==================== -->
+  <main id="app-container" class="flex-1 max-w-6xl w-full mx-auto px-4 py-6 sm:py-8">
+    <!-- Konten dinamis akan dirender di sini oleh JavaScript -->
+  </main>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="bg-emerald-950 text-emerald-200/80 py-6 mt-12 border-t border-emerald-900">
+    <div class="max-w-6xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
+      <p class="text-center sm:text-left">
+        <strong class="text-white">Media Belajar Sejarah Interaktif Kelas X (Fase E)</strong> — SMA Islam Terpadu Al Ishlah Gorontalo
+      </p>
+      <div class="flex items-center gap-4">
+        <button onclick="openModal('modal-profile')" class="hover:text-amber-300 underline transition">Ubah Nama Siswa</button>
+        <button onclick="openModal('modal-reset')" class="hover:text-rose-300 underline transition">Reset Progres</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== TOAST NOTIFICATION ==================== -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-xs sm:max-w-sm pointer-events-none"></div>
+
+  <!-- ==================== MODALS ==================== -->
+
+  <!-- Modal Lencana & Sertifikat -->
+  <div id="modal-badges" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-xl w-full p-6 shadow-2xl border border-slate-200 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="text-xl font-extrabold text-emerald-950 flex items-center gap-2">🏅 Lencana & Pencapaian</h2>
+        <button onclick="closeModal('modal-badges')" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600 font-bold">✕</button>
+      </div>
+      <p class="text-sm text-slate-600 mb-4">Selesaikan misi interaktif di setiap modul untuk membuka seluruh lencana Sejarawan Rabbani!</p>
+      <div id="badges-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-5"></div>
+      <div id="certificate-box" class="hidden rounded-2xl bg-gradient-to-br from-emerald-900 to-emerald-950 text-white p-5 border-2 border-amber-400 text-center">
+        <p class="text-amber-300 text-xs font-bold tracking-widest uppercase mb-1">Sertifikat Pencapaian</p>
+        <h3 class="text-lg font-extrabold mb-1" id="cert-student-name">Siswa Hebat</h3>
+        <p class="text-xs text-emerald-100 mb-3">Telah menuntaskan 5 Modul Media Belajar Sejarah Interaktif Kelas X SMA IT Al Ishlah Gorontalo dengan predikat <strong>Sejarawan Rabbani</strong>.</p>
+        <span class="inline-block bg-amber-400 text-emerald-950 font-bold text-xs px-3 py-1 rounded-full">Total XP: <span id="cert-xp">0</span></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Jurnal Ibrah -->
+  <div id="modal-journal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-xl w-full p-6 shadow-2xl border border-slate-200 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="text-xl font-extrabold text-emerald-950 flex items-center gap-2">📖 Jurnal Ibrah & Refleksi</h2>
+        <button onclick="closeModal('modal-journal')" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600 font-bold">✕</button>
+      </div>
+      <p class="text-sm text-slate-600 mb-4">Catatan hikmah yang kamu tuliskan dari setiap modul sejarah tersimpan di sini.</p>
+      <div id="journal-list" class="space-y-3"></div>
+    </div>
+  </div>
+
+  <!-- Modal Profil Nama Siswa -->
+  <div id="modal-profile" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-200">
+      <h2 class="text-xl font-extrabold text-emerald-950 mb-2">👋 Ubah Identitas Penjelajah</h2>
+      <p class="text-sm text-slate-600 mb-4">Perbarui nama dan kelasmu agar tampil sesuai di dashboard serta sertifikat pencapaian.</p>
+      <div class="space-y-3 mb-4">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Nama Lengkap</label>
+          <input id="input-student-name" type="text" placeholder="Contoh: Ahmad Fauzan" class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-200 outline-none text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Kelas</label>
+          <input id="input-student-class" type="text" placeholder="Contoh: X-1" class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-200 outline-none text-sm" />
+        </div>
+      </div>
+      <div class="flex justify-end gap-2">
+        <button onclick="closeModal('modal-profile')" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold">Batal</button>
+        <button onclick="saveStudentName()" class="px-5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-bold">Simpan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Wajib Registrasi Awal (Onboarding Gate - Tidak Bisa Dilewati) -->
+  <div id="modal-onboarding" class="fixed inset-0 z-50 hidden bg-emerald-950/90 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl border-2 border-amber-400 fade-in">
+      <div class="text-center mb-5">
+        <div class="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-br from-emerald-800 to-emerald-950 text-amber-300 flex items-center justify-center text-3xl shadow-lg mb-3">
+          🧭
+        </div>
+        <span class="inline-block px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-[11px] font-bold uppercase tracking-wider mb-2">
+          SMA IT Al Ishlah Gorontalo
+        </span>
+        <h2 class="text-2xl font-extrabold text-emerald-950">Selamat Datang di Jejak Peradaban!</h2>
+        <p class="text-xs sm:text-sm text-slate-600 mt-1.5 leading-relaxed">
+          Sebelum memulai petualangan belajar Sejarah Kelas X, silakan isi identitasmu terlebih dahulu. Pembelajaran akan berjalan <strong>sistematis tahap demi tahap</strong>.
+        </p>
+      </div>
+
+      <div class="space-y-3.5 mb-6">
+        <div>
+          <label for="onboard-name" class="block text-xs font-bold text-slate-700 mb-1">Nama Lengkap <span class="text-rose-600">*</span></label>
+          <input id="onboard-name" type="text" placeholder="Ketik nama lengkapmu..." class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-200 outline-none text-sm font-medium" />
+        </div>
+        <div>
+          <label for="onboard-class" class="block text-xs font-bold text-slate-700 mb-1">Kelas <span class="text-rose-600">*</span></label>
+          <input id="onboard-class" type="text" placeholder="Contoh: X-1 / X-2 / X-Putri" class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-200 outline-none text-sm font-medium" />
+        </div>
+      </div>
+
+      <button onclick="submitOnboarding()" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-emerald-700 to-emerald-900 hover:from-emerald-800 hover:to-emerald-950 text-white font-extrabold text-sm shadow-lg transition transform active:scale-95">
+        🚀 Mulai Perjalanan Belajar
+      </button>
+    </div>
+  </div>
+
+  <!-- Modal Konfirmasi Reset -->
+  <div id="modal-reset" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-200">
+      <h2 class="text-lg font-extrabold text-rose-700 mb-2">⚠️ Reset Semua Progres?</h2>
+      <p class="text-sm text-slate-600 mb-5">Semua XP, lencana, dan catatan Jurnal Ibrah di perangkat ini akan dihapus dan dimulai dari awal.</p>
+      <div class="flex justify-end gap-2">
+        <button onclick="closeModal('modal-reset')" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold">Batal</button>
+        <button onclick="confirmResetProgress()" class="px-5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-bold">Ya, Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== APPLICATION SCRIPT ==================== -->
+  <script>
+    /*************************************************************************
+     * 1. STATE MANAGEMENT & PERSISTENCE (localStorage)
+     *************************************************************************/
+    const STORAGE_KEY = 'jejak_peradaban_al_ishlah_v1';
+
+    const DEFAULT_STATE = {
+      isRegistered: false,
+      studentName: '',
+      studentClass: '',
+      xp: 0,
+      readMaterials: [],       // ID modul yang materinya sudah dibaca & dikonfirmasi
+      completedActivities: [], // ID unik tiap misi yang tuntas
+      reflections: {},         // { mod1: "...", mod2: "...", ... }
+      projectDraft: {
+        topic: 'Sejarah Masjid Hunto Sultan Amai di Gorontalo',
+        approach: 'Diakronik (Menelusuri perkembangan dari abad ke-15 hingga kini)',
+        sources: '',
+        ibrah: ''
+      }
+    };
+
+    let state = loadState();
+    let currentView = 'home'; // 'home' | 'mod1' | 'mod2' | 'mod3' | 'mod4' | 'mod5'
+    let currentSubTab = 'materi'; // 'materi' | 'misi' | 'ibrah'
+
+    // Definisi 5 Modul Utama
+    const MODULES = [
+      {
+        id: 'mod1',
+        num: 1,
+        title: 'Mengenal Ilmu Sejarah',
+        subtitle: 'Syajarah, Unsur Manusia-Ruang-Waktu, Kegunaan & Ibrah',
+        icon: '🌳',
+        badgeName: 'Penjaga Akar Sejarah',
+        badgeIcon: '🌿',
+        activities: ['m1_unsur', 'm1_guna', 'm1_hotspot'],
+        color: 'from-emerald-700 to-emerald-900'
+      },
+      {
+        id: 'mod2',
+        num: 2,
+        title: 'Berpikir Sejarah',
+        subtitle: 'Kronologis, Diakronik, Sinkronik, Perubahan & Keberlanjutan',
+        icon: '🧭',
+        badgeName: 'Navigator Waktu & Ruang',
+        badgeIcon: '⏳',
+        activities: ['m2_krono', 'm2_lensa'],
+        color: 'from-teal-700 to-emerald-900'
+      },
+      {
+        id: 'mod3',
+        num: 3,
+        title: 'Sumber & Bukti Sejarah',
+        subtitle: 'Sumber Primer-Sekunder, Bentuk Bukti & Semangat Tabayyun',
+        icon: '🏺',
+        badgeName: 'Detektif Sumber Tabayyun',
+        badgeIcon: '🔍',
+        activities: ['m3_lab', 'm3_tabayyun'],
+        color: 'from-amber-600 to-amber-800'
+      },
+      {
+        id: 'mod4',
+        num: 4,
+        title: 'Langkah Penelitian Sejarah',
+        subtitle: 'Topik, Heuristik, Verifikasi (Kritik), Interpretasi & Historiografi',
+        icon: '📜',
+        badgeName: 'Peneliti Muda Kritis',
+        badgeIcon: '✒️',
+        activities: ['m4_alur', 'm4_kritik'],
+        color: 'from-emerald-800 to-slate-900'
+      },
+      {
+        id: 'mod5',
+        num: 5,
+        title: 'Historiografi & Proyek Lokal',
+        subtitle: 'Menyusun Narasi, Etika Ilmiah & Presentasi Sejarah Kreatif',
+        icon: '🎤',
+        badgeName: 'Sejarawan Rabbani',
+        badgeIcon: '🏆',
+        activities: ['m5_studio', 'm5_etika'],
+        color: 'from-amber-700 to-emerald-950'
+      }
+    ];
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return JSON.parse(JSON.stringify(DEFAULT_STATE));
+        return { ...JSON.parse(JSON.stringify(DEFAULT_STATE)), ...JSON.parse(raw) };
+      } catch (e) {
+        return JSON.parse(JSON.stringify(DEFAULT_STATE));
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.warn('Gagal menyimpan ke localStorage:', e);
+      }
+      updateHUD();
+    }
+
+    function completeActivity(actId, xpReward, message) {
+      if (!state.completedActivities.includes(actId)) {
+        state.completedActivities.push(actId);
+        state.xp += xpReward;
+        saveState();
+        showToast(`✨ +${xpReward} XP! ${message}`, 'success');
+      } else {
+        showToast(`✅ ${message} (Misi ini sudah pernah dituntaskan)`, 'info');
+      }
+    }
+
+    function getModuleProgress(mod) {
+      const isMateriRead = state.readMaterials.includes(mod.id);
+      const done = mod.activities.filter(a => state.completedActivities.includes(a)).length;
+      const hasIbrah = Boolean(state.reflections[mod.id] && state.reflections[mod.id].trim().length >= 10);
+      const totalItems = 1 + mod.activities.length + 1; // 1 Materi + Misi + 1 Ibrah
+      const doneItems = (isMateriRead ? 1 : 0) + done + (hasIbrah ? 1 : 0);
+      const isCompleted = isMateriRead && done === mod.activities.length && hasIbrah;
+      return {
+        isMateriRead,
+        doneActivities: done,
+        totalActivities: mod.activities.length,
+        allActivitiesDone: done === mod.activities.length,
+        hasIbrah,
+        isBadgeUnlocked: done === mod.activities.length,
+        isCompleted,
+        percent: Math.round((doneItems / totalItems) * 100)
+      };
+    }
+
+    function isModuleUnlocked(modId) {
+      const idx = MODULES.findIndex(m => m.id === modId);
+      if (idx <= 0) return true; // Modul 1 selalu terbuka setelah registrasi
+      const prevMod = MODULES[idx - 1];
+      return getModuleProgress(prevMod).isCompleted;
+    }
+
+    function isSubTabUnlocked(modId, tab) {
+      const mod = MODULES.find(m => m.id === modId);
+      if (!mod) return false;
+      const prog = getModuleProgress(mod);
+      if (tab === 'materi') return true;
+      if (tab === 'misi') return prog.isMateriRead;
+      if (tab === 'ibrah') return prog.isMateriRead && prog.allActivitiesDone;
+      return false;
+    }
+
+    function getCurrentActiveModule() {
+      const next = MODULES.find(m => !getModuleProgress(m).isCompleted);
+      return next || MODULES[MODULES.length - 1];
+    }
+
+    function getStudentDisplayName() {
+      if (!state.studentName) return 'Penjelajah Sejarah';
+      return state.studentClass ? `${state.studentName} (${state.studentClass})` : state.studentName;
+    }
+
+    function getRank(xp) {
+      if (xp >= 450) return 'Sejarawan Rabbani';
+      if (xp >= 320) return 'Peneliti Muda';
+      if (xp >= 200) return 'Detektif Sumber';
+      if (xp >= 100) return 'Pengamat Kronologi';
+      return 'Penjelajah Pemula';
+    }
+
+    /*************************************************************************
+     * 2. UI HELPERS: HUD, TOASTS & MODALS
+     *************************************************************************/
+    function updateHUD() {
+      document.getElementById('hud-xp').textContent = `${state.xp} XP`;
+      document.getElementById('hud-rank').textContent = getRank(state.xp);
+
+      let unlockedBadges = 0;
+      let totalPercent = 0;
+      MODULES.forEach(m => {
+        const prog = getModuleProgress(m);
+        if (prog.isBadgeUnlocked) unlockedBadges++;
+        totalPercent += prog.percent;
+      });
+
+      const avgPercent = Math.round(totalPercent / MODULES.length);
+      document.getElementById('hud-badge-count').textContent = `${unlockedBadges}/5`;
+      document.getElementById('global-progress-bar').style.width = `${avgPercent}%`;
+    }
+
+    function showToast(text, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const colors = {
+        success: 'bg-emerald-800 text-white border-emerald-500',
+        error: 'bg-rose-700 text-white border-rose-400',
+        info: 'bg-slate-800 text-white border-slate-600'
+      };
+      toast.className = `pointer-events-auto px-4 py-3 rounded-2xl shadow-xl border text-xs sm:text-sm font-semibold fade-in ${colors[type] || colors.info}`;
+      toast.textContent = text;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 0.3s ease';
+        setTimeout(() => toast.remove(), 300);
+      }, 3400);
+    }
+
+    function openModal(id) {
+      if (id === 'modal-badges') renderBadgesModal();
+      if (id === 'modal-journal') renderJournalModal();
+      if (id === 'modal-profile') {
+        document.getElementById('input-student-name').value = state.studentName || '';
+        document.getElementById('input-student-class').value = state.studentClass || '';
+      }
+      document.getElementById(id).classList.remove('hidden');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+    }
+
+    function submitOnboarding() {
+      const nameVal = document.getElementById('onboard-name').value.trim();
+      const classVal = document.getElementById('onboard-class').value.trim();
+      if (nameVal.length < 3) {
+        showToast('Mohon isi nama lengkapmu terlebih dahulu (minimal 3 huruf)!', 'error');
+        return;
+      }
+      if (classVal.length < 1) {
+        showToast('Mohon isi kelasmu terlebih dahulu (contoh: X-1)!', 'error');
+        return;
+      }
+      state.studentName = nameVal;
+      state.studentClass = classVal;
+      state.isRegistered = true;
+      saveState();
+      closeModal('modal-onboarding');
+      showToast(`Assalamu'alaikum, ${nameVal}! Yuk mulai dari Modul 1 secara berurutan.`, 'success');
+      renderHome();
+    }
+
+    function saveStudentName() {
+      const val = document.getElementById('input-student-name').value.trim();
+      const cls = document.getElementById('input-student-class').value.trim();
+      if (val.length < 3) {
+        showToast('Masukkan nama minimal 3 huruf ya!', 'error');
+        return;
+      }
+      if (cls.length < 1) {
+        showToast('Masukkan kelasmu juga ya!', 'error');
+        return;
+      }
+      state.studentName = val;
+      state.studentClass = cls;
+      state.isRegistered = true;
+      saveState();
+      closeModal('modal-profile');
+      showToast(`Identitas diperbarui: ${getStudentDisplayName()}.`, 'success');
+      if (currentView === 'home') renderHome();
+    }
+
+    function confirmResetProgress() {
+      state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+      saveState();
+      closeModal('modal-reset');
+      showToast('Progres berhasil direset. Silakan isi kembali identitasmu.', 'info');
+      navigateHome();
+      checkOnboardingGate();
+    }
+
+    function checkOnboardingGate() {
+      if (!state.isRegistered || !state.studentName || state.studentName.trim().length < 2) {
+        document.getElementById('onboard-name').value = '';
+        document.getElementById('onboard-class').value = '';
+        openModal('modal-onboarding');
+      }
+    }
+
+    function renderBadgesModal() {
+      const grid = document.getElementById('badges-grid');
+      let completedModulesCount = 0;
+      grid.innerHTML = MODULES.map(m => {
+        const prog = getModuleProgress(m);
+        if (prog.isCompleted) completedModulesCount++;
+        return `
+          <div class="p-4 rounded-2xl border ${prog.isBadgeUnlocked ? 'bg-amber-50 border-amber-300' : 'bg-slate-50 border-slate-200 opacity-70'} flex items-center gap-3">
+            <div class="w-12 h-12 rounded-2xl flex items-center justify-center text-2xl ${prog.isBadgeUnlocked ? 'bg-amber-400/30' : 'bg-slate-200 grayscale'}">
+              ${m.badgeIcon}
+            </div>
+            <div>
+              <p class="text-xs font-bold uppercase tracking-wider ${prog.isBadgeUnlocked ? 'text-amber-700' : 'text-slate-400'}">Modul ${m.num}</p>
+              <h4 class="font-extrabold text-sm text-slate-800">${m.badgeName}</h4>
+              <p class="text-xs text-slate-500">${prog.isCompleted ? '✅ Modul Tuntas 100%!' : prog.isBadgeUnlocked ? '🏅 Lencana Diraih (Tulis Ibrah untuk Tuntas)' : `Selesaikan ${prog.doneActivities}/${prog.totalActivities} misi`}</p>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const certBox = document.getElementById('certificate-box');
+      if (completedModulesCount === MODULES.length) {
+        certBox.classList.remove('hidden');
+        document.getElementById('cert-student-name').textContent = getStudentDisplayName();
+        document.getElementById('cert-xp').textContent = `${state.xp} XP`;
+      } else {
+        certBox.classList.add('hidden');
+      }
+    }
+
+    function renderJournalModal() {
+      const list = document.getElementById('journal-list');
+      const entries = MODULES.filter(m => state.reflections[m.id] && state.reflections[m.id].trim());
+      if (entries.length === 0) {
+        list.innerHTML = `
+          <div class="text-center py-8 bg-slate-50 rounded-2xl border border-dashed border-slate-300">
+            <p class="text-3xl mb-2">✍️</p>
+            <p class="text-sm font-semibold text-slate-600">Belum ada catatan Ibrah.</p>
+            <p class="text-xs text-slate-500 mt-1">Buka tab <strong>Refleksi & Ibrah</strong> di dalam modul untuk menulis hikmah belajarmu.</p>
+          </div>
+        `;
+        return;
+      }
+      list.innerHTML = entries.map(m => `
+        <div class="p-4 rounded-2xl bg-emerald-50/70 border border-emerald-200">
+          <div class="flex items-center justify-between mb-1">
+            <span class="text-xs font-bold text-emerald-800 uppercase">Modul ${m.num}: ${m.title}</span>
+            <span>${m.icon}</span>
+          </div>
+          <p class="text-sm text-slate-700 whitespace-pre-line leading-relaxed">"${escapeHtml(state.reflections[m.id])}"</p>
+        </div>
+      `).join('');
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    /*************************************************************************
+     * 3. NAVIGATION
+     *************************************************************************/
+    function navigateHome() {
+      currentView = 'home';
+      renderHome();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function openModule(modId, tab = 'materi') {
+      if (!state.isRegistered) {
+        checkOnboardingGate();
+        return;
+      }
+      if (!isModuleUnlocked(modId)) {
+        const idx = MODULES.findIndex(m => m.id === modId);
+        const prevMod = MODULES[idx - 1];
+        showToast(`🔒 Modul ${idx + 1} masih terkunci! Selesaikan Modul ${prevMod.num} (${prevMod.title}) hingga Refleksi & Ibrah terlebih dahulu.`, 'error');
+        return;
+      }
+      currentView = modId;
+      currentSubTab = isSubTabUnlocked(modId, tab) ? tab : 'materi';
+      renderModuleView(modId);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function switchSubTab(tab) {
+      if (!isSubTabUnlocked(currentView, tab)) {
+        if (tab === 'misi') {
+          showToast('🔒 Baca dan pahami Tahap 1 (Eksplorasi Materi) terlebih dahulu, lalu klik tombol konfirmasi di bagian bawah materi!', 'error');
+        } else if (tab === 'ibrah') {
+          showToast('🔒 Selesaikan seluruh Misi Interaktif pada Tahap 2 terlebih dahulu untuk membuka Tahap 3 (Refleksi & Ibrah)!', 'error');
+        }
+        return;
+      }
+      currentSubTab = tab;
+      renderModuleView(currentView);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function confirmReadMaterial(modId) {
+      if (!state.readMaterials.includes(modId)) {
+        state.readMaterials.push(modId);
+        state.xp += 10;
+        saveState();
+        showToast('✨ +10 XP! Materi selesai dibaca. Tahap 2 (Misi Interaktif) kini terbuka!', 'success');
+      }
+      currentSubTab = 'misi';
+      renderModuleView(modId);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    /*************************************************************************
+     * 4. HOME DASHBOARD RENDERER
+     *************************************************************************/
+    function renderHome() {
+      const container = document.getElementById('app-container');
+      const activeMod = getCurrentActiveModule();
+      const allCompleted = MODULES.every(m => getModuleProgress(m).isCompleted);
+      const completedCount = MODULES.filter(m => getModuleProgress(m).isCompleted).length;
+
+      container.innerHTML = `
+        <div class="fade-in space-y-8">
+          <!-- Hero Banner -->
+          <section class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-emerald-900 via-emerald-950 to-slate-900 text-white p-6 sm:p-10 shadow-xl islamic-pattern">
+            <div class="relative z-10 max-w-3xl">
+              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-400/20 border border-amber-400/40 text-amber-300 text-xs font-bold mb-4">
+                <span>✨</span> Kurikulum Merdeka • Fase E (Kelas X)
+              </div>
+              <h2 class="text-2xl sm:text-4xl font-extrabold leading-tight mb-3">
+                Assalamu'alaikum, <button onclick="openModal('modal-profile')" class="underline decoration-amber-400 decoration-2 underline-offset-4 hover:text-amber-300 transition">${escapeHtml(getStudentDisplayName())}</button>!
+              </h2>
+              <p class="text-emerald-100/90 text-sm sm:text-base leading-relaxed mb-6">
+                Selamat datang di ruang eksplorasi sejarah <strong>SMA IT Al Ishlah Gorontalo</strong>. Ikuti <strong>5 tahapan modul secara berurutan</strong>: baca materi hingga tuntas, selesaikan misi interaktif, lalu tuliskan ibrah untuk membuka modul berikutnya.
+              </p>
+              <div class="flex flex-wrap gap-3">
+                ${allCompleted ? `
+                  <button onclick="openModal('modal-badges')" class="px-5 py-3 rounded-2xl bg-amber-400 hover:bg-amber-300 text-emerald-950 font-extrabold text-sm shadow-lg transition transform active:scale-95">
+                    🏆 Lihat Sertifikat Sejarawan Rabbani
+                  </button>
+                ` : `
+                  <button onclick="openModule('${activeMod.id}')" class="px-5 py-3 rounded-2xl bg-amber-400 hover:bg-amber-300 text-emerald-950 font-extrabold text-sm shadow-lg transition transform active:scale-95">
+                    🚀 ${completedCount === 0 ? 'Mulai Tahap 1: Modul 1' : `Lanjutkan Modul ${activeMod.num}: ${activeMod.title}`}
+                  </button>
+                `}
+                <button onclick="openModal('modal-journal')" class="px-5 py-3 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/20 text-white font-bold text-sm transition">
+                  📖 Buka Jurnal Ibrah
+                </button>
+              </div>
+            </div>
+            <!-- Dekorasi kompas abstrak -->
+            <div class="hidden lg:block absolute right-8 bottom-6 opacity-15 pointer-events-none">
+              <svg class="w-48 h-48 text-amber-300" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm-5.5-2.5l7.51-3.49L17.5 6.5 9.99 9.99 6.5 17.5zm5.5-6.6c.61 0 1.1.49 1.1 1.1s-.49 1.1-1.1 1.1-1.1-.49-1.1-1.1.49-1.1 1.1-1.1z"/>
+              </svg>
+            </div>
+          </section>
+
+          <!-- Alur Belajar Sistematis -->
+          <section class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-200">
+            <h3 class="text-sm sm:text-base font-extrabold text-emerald-950 mb-4 flex items-center gap-2">
+              <span>📋</span> Alur Belajar Sistematis (Wajib Berurutan)
+            </h3>
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+              <div class="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center gap-3">
+                <span class="w-8 h-8 rounded-xl bg-emerald-700 text-white font-extrabold flex items-center justify-center shrink-0">1</span>
+                <div>
+                  <p class="font-extrabold text-emerald-950">Baca Materi</p>
+                  <p class="text-slate-600">Pahami konsep & konfirmasi baca</p>
+                </div>
+              </div>
+              <div class="p-3.5 rounded-2xl bg-amber-50 border border-amber-200 flex items-center gap-3">
+                <span class="w-8 h-8 rounded-xl bg-amber-500 text-emerald-950 font-extrabold flex items-center justify-center shrink-0">2</span>
+                <div>
+                  <p class="font-extrabold text-amber-950">Misi Interaktif</p>
+                  <p class="text-slate-600">Tuntaskan semua tantangan</p>
+                </div>
+              </div>
+              <div class="p-3.5 rounded-2xl bg-sky-50 border border-sky-200 flex items-center gap-3">
+                <span class="w-8 h-8 rounded-xl bg-sky-700 text-white font-extrabold flex items-center justify-center shrink-0">3</span>
+                <div>
+                  <p class="font-extrabold text-sky-950">Tulis Ibrah</p>
+                  <p class="text-slate-600">Simpan refleksi ke jurnal</p>
+                </div>
+              </div>
+              <div class="p-3.5 rounded-2xl bg-emerald-900 text-white flex items-center gap-3">
+                <span class="w-8 h-8 rounded-xl bg-amber-400 text-emerald-950 font-extrabold flex items-center justify-center shrink-0">4</span>
+                <div>
+                  <p class="font-extrabold text-amber-300">Buka Modul Baru</p>
+                  <p class="text-emerald-100">Hingga raih Sertifikat</p>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Peta 5 Modul Pembelajaran -->
+          <section>
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-5 gap-2">
+              <div>
+                <h3 class="text-xl sm:text-2xl font-extrabold text-emerald-950">🗺️ Tahapan 5 Modul Pembelajaran</h3>
+                <p class="text-sm text-slate-600">Selesaikan setiap modul secara berurutan dari Modul 1 sampai Modul 5.</p>
+              </div>
+              <span class="text-xs font-bold text-emerald-800 bg-emerald-100 px-3 py-1.5 rounded-full self-start sm:self-auto">
+                Modul Tuntas: ${completedCount} / 5 Modul
+              </span>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+              ${MODULES.map(m => {
+                const prog = getModuleProgress(m);
+                const unlocked = isModuleUnlocked(m.id);
+                return `
+                  <div onclick="openModule('${m.id}')" class="cursor-pointer group rounded-3xl p-5 border transition-all duration-300 flex flex-col justify-between ${
+                    unlocked
+                      ? 'bg-white shadow-sm hover:shadow-xl border-slate-200/80 hover:border-emerald-400'
+                      : 'bg-slate-100/90 border-slate-200 opacity-75'
+                  }">
+                    <div>
+                      <div class="flex items-center justify-between mb-4">
+                        <div class="w-12 h-12 rounded-2xl ${unlocked ? `bg-gradient-to-br ${m.color} text-white shadow-md group-hover:scale-110` : 'bg-slate-300 text-slate-500 grayscale'} flex items-center justify-center text-2xl transition">
+                          ${unlocked ? m.icon : '🔒'}
+                        </div>
+                        <span class="px-3 py-1 rounded-full text-xs font-bold ${
+                          prog.isCompleted
+                            ? 'bg-emerald-100 text-emerald-800 border border-emerald-300'
+                            : unlocked
+                              ? 'bg-amber-100 text-amber-800 border border-amber-300'
+                              : 'bg-slate-200 text-slate-500'
+                        }">
+                          ${prog.isCompleted ? '✅ Tuntas' : unlocked ? `🔓 Tahap ${m.num} Aktif` : `🔒 Terkunci`}
+                        </span>
+                      </div>
+                      <h4 class="text-lg font-extrabold ${unlocked ? 'text-emerald-950 group-hover:text-emerald-700' : 'text-slate-500'} transition mb-1">Modul ${m.num}: ${m.title}</h4>
+                      <p class="text-xs sm:text-sm text-slate-600 leading-relaxed mb-4">${m.subtitle}</p>
+                    </div>
+                    <div>
+                      ${unlocked ? `
+                        <div class="flex items-center justify-between text-xs font-semibold text-slate-500 mb-1.5">
+                          <span>Progres Modul</span>
+                          <span class="text-emerald-700 font-bold">${prog.percent}%</span>
+                        </div>
+                        <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden mb-4">
+                          <div class="h-full bg-gradient-to-r from-emerald-600 to-amber-500 rounded-full transition-all duration-500" style="width: ${prog.percent}%"></div>
+                        </div>
+                        <div class="flex items-center justify-between text-xs font-bold text-emerald-800">
+                          <span>Materi ${prog.isMateriRead ? '✅' : '⏳'} • Misi ${prog.doneActivities}/${prog.totalActivities} • Ibrah ${prog.hasIbrah ? '✅' : '⏳'}</span>
+                          <span class="group-hover:translate-x-1 transition">Buka →</span>
+                        </div>
+                      ` : `
+                        <div class="p-3 rounded-xl bg-slate-200/80 text-xs font-semibold text-slate-600 flex items-center gap-2">
+                          <span>🔒</span> Selesaikan Modul ${m.num - 1} terlebih dahulu
+                        </div>
+                      `}
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </section>
+
+          <!-- Kutipan Inspiratif Islam & Sejarah -->
+          <section class="rounded-3xl bg-amber-50 border border-amber-200/80 p-6 flex flex-col md:flex-row items-center gap-5">
+            <div class="w-14 h-14 rounded-2xl bg-amber-400/20 text-amber-700 flex items-center justify-center text-3xl shrink-0">🕌</div>
+            <div>
+              <h4 class="font-extrabold text-amber-950 text-base mb-1">Mengapa Seorang Muslim Mempelajari Sejarah?</h4>
+              <p class="text-sm text-amber-900/90 leading-relaxed">
+                Dalam Al-Qur'an, sekitar sepertiga isinya memuat kisah umat terdahulu bukan sekadar dongeng, melainkan <strong>pelajaran (ibrah)</strong> bagi orang-orang yang berakal (QS Yusuf: 111) agar kita senantiasa menimbang apa yang telah kita perbuat untuk hari esok (QS Al-Hasyr: 18).
+              </p>
+            </div>
+          </section>
+        </div>
+      `;
+    }
+
+    /*************************************************************************
+     * 5. MODULE SHELL RENDERER
+     *************************************************************************/
+    function renderModuleView(modId) {
+      const mod = MODULES.find(m => m.id === modId);
+      const prog = getModuleProgress(mod);
+      const container = document.getElementById('app-container');
+
+      const misiUnlocked = isSubTabUnlocked(modId, 'misi');
+      const ibrahUnlocked = isSubTabUnlocked(modId, 'ibrah');
+
+      let bodyHtml = '';
+      if (currentSubTab === 'materi') bodyHtml = getModuleMateriHtml(modId);
+      if (currentSubTab === 'misi') bodyHtml = getModuleMisiHtml(modId);
+      if (currentSubTab === 'ibrah') bodyHtml = getModuleIbrahHtml(modId);
+
+      container.innerHTML = `
+        <div class="fade-in space-y-6">
+          <!-- Breadcrumb & Back -->
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <button onclick="navigateHome()" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white hover:bg-emerald-50 border border-slate-200 text-sm font-bold text-emerald-900 shadow-sm transition">
+              ← Kembali ke Peta Modul
+            </button>
+            <div class="flex items-center gap-2 text-xs font-bold text-slate-600 bg-white px-3 py-2 rounded-xl border border-slate-200">
+              <span>Progres Modul ${mod.num}:</span>
+              <span class="text-emerald-700">${prog.percent}%</span>
+            </div>
+          </div>
+
+          <!-- Module Header Banner -->
+          <div class="rounded-3xl bg-gradient-to-r ${mod.color} text-white p-6 sm:p-8 shadow-lg islamic-pattern">
+            <div class="flex items-start gap-4">
+              <div class="w-14 h-14 rounded-2xl bg-white/15 backdrop-blur flex items-center justify-center text-3xl shrink-0">
+                ${mod.icon}
+              </div>
+              <div>
+                <p class="text-xs font-bold uppercase tracking-widest text-amber-300 mb-1">Modul ${mod.num} dari 5 • Ikuti Tahap 1 → 2 → 3</p>
+                <h2 class="text-2xl sm:text-3xl font-extrabold mb-1">${mod.title}</h2>
+                <p class="text-sm text-emerald-100/90">${mod.subtitle}</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- 3-Tab Stepper Navigation (Sistematis & Terkunci jika tahap sebelumnya belum selesai) -->
+          <div class="flex flex-col sm:flex-row p-1.5 bg-white rounded-2xl border border-slate-200 shadow-sm gap-1.5">
+            <button onclick="switchSubTab('materi')" class="flex-1 py-3 px-3 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5 ${currentSubTab === 'materi' ? 'bg-emerald-800 text-white shadow' : 'text-slate-700 hover:bg-slate-100'}">
+              <span>1️⃣</span> Eksplorasi Materi ${prog.isMateriRead ? '✅' : ''}
+            </button>
+            <button onclick="switchSubTab('misi')" class="flex-1 py-3 px-3 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5 ${
+              currentSubTab === 'misi'
+                ? 'bg-amber-500 text-emerald-950 shadow'
+                : misiUnlocked
+                  ? 'text-slate-700 hover:bg-slate-100'
+                  : 'bg-slate-100 text-slate-400 cursor-not-allowed'
+            }">
+              <span>${misiUnlocked ? '2️⃣' : '🔒'}</span> Misi Interaktif (${prog.doneActivities}/${prog.totalActivities}) ${prog.allActivitiesDone ? '✅' : ''}
+            </button>
+            <button onclick="switchSubTab('ibrah')" class="flex-1 py-3 px-3 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5 ${
+              currentSubTab === 'ibrah'
+                ? 'bg-emerald-800 text-white shadow'
+                : ibrahUnlocked
+                  ? 'text-slate-700 hover:bg-slate-100'
+                  : 'bg-slate-100 text-slate-400 cursor-not-allowed'
+            }">
+              <span>${ibrahUnlocked ? '3️⃣' : '🔒'}</span> Refleksi & Ibrah ${prog.hasIbrah ? '✅' : ''}
+            </button>
+          </div>
+
+          <!-- Dynamic Body -->
+          <div id="module-tab-content" class="space-y-6">
+            ${bodyHtml}
+          </div>
+        </div>
+      `;
+
+      // Inisialisasi skrip interaktif khusus jika sedang di tab Misi
+      if (currentSubTab === 'misi') {
+        initMisiState(modId);
+      }
+    }
+
+    function getMaterialCompletionBox(modId) {
+      const isRead = state.readMaterials.includes(modId);
+      return `
+        <div class="rounded-3xl p-5 sm:p-6 border-2 ${isRead ? 'bg-emerald-50 border-emerald-300' : 'bg-amber-50 border-amber-300'} flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <div>
+            <p class="text-xs font-extrabold uppercase tracking-wider ${isRead ? 'text-emerald-700' : 'text-amber-800'} mb-1">
+              ${isRead ? '✅ Tahap 1 Tuntas' : '📌 Konfirmasi Membaca (Wajib)'}
+            </p>
+            <p class="text-sm font-bold text-slate-800">
+              ${isRead ? 'Kamu sudah membaca materi ini. Sekarang lanjutkan ke Tahap 2: Misi Interaktif!' : 'Pastikan kamu telah membaca seluruh materi di atas sebelum membuka Misi Interaktif.'}
+            </p>
+          </div>
+          <button onclick="confirmReadMaterial('${modId}')" class="px-5 py-3 rounded-2xl ${isRead ? 'bg-emerald-700 hover:bg-emerald-800 text-white' : 'bg-amber-400 hover:bg-amber-300 text-emerald-950'} font-extrabold text-sm shadow-md transition shrink-0">
+            ${isRead ? 'Buka Tahap 2: Misi Interaktif →' : '✅ Saya Sudah Membaca — Buka Misi (+10 XP)'}
+          </button>
+        </div>
+      `;
+    }
+
+    function getMisiCompletionBox(modId) {
+      const mod = MODULES.find(m => m.id === modId);
+      const prog = getModuleProgress(mod);
+      if (prog.allActivitiesDone) {
+        return `
+          <div class="rounded-3xl p-5 sm:p-6 bg-emerald-50 border-2 border-emerald-400 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <div>
+              <p class="text-xs font-extrabold uppercase tracking-wider text-emerald-700 mb-1">🎉 Semua Misi Tahap 2 Tuntas!</p>
+              <p class="text-sm font-bold text-slate-800">Tahap 3 (Refleksi & Ibrah) kini sudah terbuka. Yuk tulis hikmah belajarmu!</p>
+            </div>
+            <button onclick="switchSubTab('ibrah')" class="px-5 py-3 rounded-2xl bg-emerald-700 hover:bg-emerald-800 text-white font-extrabold text-sm shadow-md transition shrink-0">
+              Lanjut ke Tahap 3: Refleksi & Ibrah →
+            </button>
+          </div>
+        `;
+      }
+      return `
+        <div class="rounded-2xl p-4 bg-slate-100 border border-slate-200 text-xs sm:text-sm font-semibold text-slate-600 flex items-center gap-2.5">
+          <span>🔒</span>
+          <span>Selesaikan seluruh Misi Interaktif di atas (${prog.doneActivities}/${prog.totalActivities} tuntas) untuk membuka <strong>Tahap 3: Refleksi & Ibrah</strong>.</span>
+        </div>
+      `;
+    }
+
+    /*************************************************************************
+     * 6. KONTEN EKSPLORASI MATERI (MODUL 1 - 5)
+     *************************************************************************/
+    function getModuleMateriHtml(modId) {
+      if (modId === 'mod1') {
+        return `
+          <!-- Asal Kata Syajarah -->
+          <div class="bg-white rounded-3xl p-6 shadow-sm border border-slate-200 grid grid-cols-1 md:grid-cols-3 gap-6 items-center">
+            <div class="md:col-span-2 space-y-3">
+              <span class="inline-block px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold">Konsep Dasar</span>
+              <h3 class="text-xl font-extrabold text-emerald-950">Dari Kata Arab <em>Syajaratun</em> (شجرة) Menjadi Sejarah</h3>
+              <p class="text-sm text-slate-700 leading-relaxed">
+                Kata <strong>sejarah</strong> berasal dari bahasa Arab <em>syajaratun</em> yang berarti <strong>pohon</strong>. Mengapa pohon? Karena sejarah tumbuh berakar dari masa lalu, memiliki batang peristiwa di masa kini, dan melahirkan cabang serta buah bagi masa depan. Dalam bahasa Inggris disebut <em>history</em> (dari bahasa Yunani <em>historia</em>: penyelidikan/ilmu).
+              </p>
+              <div class="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-sm text-amber-950">
+                <strong>Keterkaitan 3 Dimensi Waktu:</strong> Masa lalu bukan benda mati. Keputusan para pendahulu kita membentuk kondisi hari ini, dan pilihan kita hari ini akan menjadi sejarah bagi generasi mendatang.
+              </div>
+            </div>
+            <!-- Ilustrasi SVG Pohon Syajarah -->
+            <div class="bg-emerald-50 rounded-2xl p-4 flex flex-col items-center justify-center border border-emerald-100">
+              <svg viewBox="0 0 200 180" class="w-44 h-40">
+                <path d="M90 150 Q100 110 95 80 Q105 110 110 150 Z" fill="#78350f"/>
+                <path d="M95 148 Q70 165 55 162" stroke="#78350f" stroke-width="4" fill="none" stroke-linecap="round"/>
+                <path d="M105 148 Q130 165 145 162" stroke="#78350f" stroke-width="4" fill="none" stroke-linecap="round"/>
+                <circle cx="100" cy="58" r="36" fill="#047857" opacity="0.9"/>
+                <circle cx="72" cy="74" r="24" fill="#059669" opacity="0.9"/>
+                <circle cx="128" cy="74" r="24" fill="#059669" opacity="0.9"/>
+                <circle cx="100" cy="45" r="8" fill="#fbbf24"/>
+                <circle cx="80" cy="68" r="6" fill="#fbbf24"/>
+                <circle cx="120" cy="68" r="6" fill="#fbbf24"/>
+                <text x="100" y="174" text-anchor="middle" font-size="10" font-weight="bold" fill="#78350f">AKAR (Masa Lalu)</text>
+                <text x="100" y="18" text-anchor="middle" font-size="10" font-weight="bold" fill="#065f46">BUAH (Ibrah Masa Depan)</text>
+              </svg>
+            </div>
+          </div>
+
+          <!-- 3 Unsur Sejarah -->
+          <div class="bg-white rounded-3xl p-6 shadow-sm border border-slate-200">
+            <h3 class="text-lg font-extrabold text-emerald-950 mb-4">🧩 Tiga Unsur Utama Peristiwa Sejarah</h3>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200">
+                <div class="text-2xl mb-2">👤</div>
+                <h4 class="font-extrabold text-emerald-900 mb-1">1. Manusia</h4>
+                <p class="text-xs sm:text-sm text-slate-700">Subjek sekaligus objek sejarah. Tanpa aktivitas manusia, tidak ada peristiwa sejarah—yang ada hanyalah sejarah alam.</p>
+              </div>
+              <div class="p-4 rounded-2xl bg-amber-50 border border-amber-200">
+                <div class="text-2xl mb-2">📍</div>
+                <h4 class="font-extrabold text-amber-900 mb-1">2. Ruang (Tempat)</h4>
+                <p class="text-xs sm:text-sm text-slate-700">Lokasi terjadinya peristiwa, misalnya Gorontalo, Masjid Hunto, atau Lapangan Ikada. Ruang memberi konteks geografis dan budaya.</p>
+              </div>
+              <div class="p-4 rounded-2xl bg-sky-50 border border-sky-200">
+                <div class="text-2xl mb-2">⏰</div>
+                <h4 class="font-extrabold text-sky-900 mb-1">3. Waktu</h4>
+                <p class="text-xs sm:text-sm text-slate-700">Dimensi kapan peristiwa terjadi. Waktu bersifat terus bergerak maju dan menjadikan setiap peristiwa sejarah unik (<em>einmalig</em>).</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Kegunaan Sejarah -->
+          <div class="bg-white rounded-3xl p-6 shadow-sm border border-slate-200">
+            <h3 class="text-lg font-extrabold text-emerald-950 mb-4">💡 Kegunaan Mempelajari Sejarah</h3>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div class="p-4 rounded-2xl border border-slate-200 hover:border-emerald-400 transition">
+                <span class="text-xs font-bold uppercase text-emerald-700">1. Edukatif</span>
+                <h4 class="font-bold text-slate-900 mt-1 mb-1">Sumber Pelajaran & Hikmah</h4>
+                <p class="text-xs sm:text-sm text-slate-600">Belajar dari keberhasilan dan kesalahan masa lalu agar kita menjadi lebih bijaksana dalam mengambil keputusan hari ini.</p>
+              </div>
+              <div class="p-4 rounded-2xl border border-slate-200 hover:border-amber-400 transition">
+                <span class="text-xs font-bold uppercase text-amber-700">2. Inspiratif</span>
+                <h4 class="font-bold text-slate-900 mt-1 mb-1">Membangkitkan Semangat</h4>
+                <p class="text-xs sm:text-sm text-slate-600">Meneladani keberanian tokoh seperti Nani Wartabone atau Sultan Amai untuk berkarya dan membela kebenaran.</p>
+              </div>
+              <div class="p-4 rounded-2xl border border-slate-200 hover:border-sky-400 transition">
+                <span class="text-xs font-bold uppercase text-sky-700">3. Rekreatif</span>
+                <h4 class="font-bold text-slate-900 mt-1 mb-1">Wisata Imajinasi & Edukasi</h4>
+                <p class="text-xs sm:text-sm text-slate-600">Menikmati keindahan narasi sejarah serta mengunjungi situs cagar budaya seperti Benteng Otanaha dengan perasaan kagum.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Integrasi Ayat Al-Qur'an -->
+          <div class="bg-gradient-to-br from-emerald-900 to-emerald-950 text-white rounded-3xl p-6 shadow-md space-y-4">
+            <h3 class="text-lg font-extrabold text-amber-300 flex items-center gap-2">📖 Perspektif Al-Qur'an tentang Sejarah</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div class="bg-white/10 rounded-2xl p-4 border border-white/15">
+                <p class="text-xs font-bold text-amber-300 mb-2">QS. Yusuf (12): 111</p>
+                <p class="arabic-text text-right text-xl mb-2">لَقَدْ كَانَ فِي قَصَصِهِمْ عِبْرَةٌ لِّأُولِي الْأَلْبَابِ</p>
+                <p class="text-xs sm:text-sm text-emerald-100">"Sungguh, pada kisah-kisah mereka itu terdapat pengajaran (ibrah) bagi orang-orang yang mempunyai akal..."</p>
+              </div>
+              <div class="bg-white/10 rounded-2xl p-4 border border-white/15">
+                <p class="text-xs font-bold text-amber-300 mb-2">QS. Al-Hasyr (59): 18</p>
+                <p class="arabic-text text-right text-xl mb-2">وَلْتَنظُرْ نَفْسٌ مَّا قَدَّمَتْ لِغَدٍ</p>
+                <p class="text-xs sm:text-sm text-emerald-100">"...dan hendaklah setiap diri memperhatikan apa yang telah diperbuatnya untuk hari esok (masa depan)..."</p>
+              </div>
+            </div>
+          </div>
+          ${getMaterialCompletionBox('mod1')}
+        `;
+      }
+
+      if (modId === 'mod2') {
+        return `
+          <div class="bg-white rounded-3xl p-6 shadow-sm border border-slate-200 space-y-5">
+            <div>
+              <span class="inline-block px-3 py-1 rounded-full bg-teal-100 text-teal-800 text-xs font-bold mb-2">Cara Berpikir Sejarawan</span>
+              <h3 class="text-xl font-extrabold text-emerald-950">Kronologis, Diakronik, dan Sinkronik</h3>
+              <p class="text-sm text-slate-600 mt-1">Sejarawan menggunakan dua "lensa" utama agar analisis peristiwa sejarah tidak rancu dan tetap akurat.</p>
+            </div>
+
+            <!-- Visual Comparison SVG -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+              <div class="p-5 rounded-2xl bg-emerald-50 border border-emerald-200">
+                <div class="flex items-center justify-between mb-2">
+                  <h4 class="font-extrabold text-emerald-900">1. Berpikir Diakronik</h4>
+                  <span class="text-xs font-bold bg-emerald-700 text-white px-2.5 py-1 rounded-full">Memanjang dalam Waktu</span>
+                </div>
+                <svg viewBox="0 0 260 70" class="w-full h-16 my-2">
+                  <line x1="15" y1="35" x2="240" y2="35" stroke="#047857" stroke-width="4" stroke-linecap="round"/>
+                  <polygon points="240,28 252,35 240,42" fill="#047857"/>
+                  <circle cx="45" cy="35" r="7" fill="#fbbf24" stroke="#047857" stroke-width="2"/>
+                  <circle cx="125" cy="35" r="7" fill="#fbbf24" stroke="#047857" stroke-width="2"/>
+                  <circle cx="205" cy="35" r="7" fill="#fbbf24" stroke="#047857" stroke-width="2"/>
+                  <text x="45" y="58" text-anchor="middle" font-size="10" fill="#065f46" font-weight="bold">1908</text>
+                  <text x="125" y="58" text-anchor="middle" font-size="10" fill="#065f46" font-weight="bold">1928</text>
+                  <text x="205" y="58" text-anchor="middle" font-size="10" fill="#065f46" font-weight="bold">1945</text>
+                </svg>
+                <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                  Mengkaji peristiwa secara <strong>berurutan (kronologis)</strong> dari waktu ke waktu, dengan ruang lingkup yang terbatas. Fokus pada proses sebab-akibat.
+                  <br><em class="text-emerald-800">Contoh: Perkembangan dakwah Islam di Gorontalo dari abad ke-15 hingga abad ke-19.</em>
+                </p>
+              </div>
+
+              <div class="p-5 rounded-2xl bg-amber-50 border border-amber-200">
+                <div class="flex items-center justify-between mb-2">
+                  <h4 class="font-extrabold text-amber-950">2. Berpikir Sinkronik</h4>
+                  <span class="text-xs font-bold bg-amber-600 text-white px-2.5 py-1 rounded-full">Melebar dalam Ruang</span>
+                </div>
+                <svg viewBox="0 0 260 70" class="w-full h-16 my-2">
+                  <rect x="20" y="10" width="220" height="50" rx="10" fill="#fef3c7" stroke="#d97706" stroke-width="2" stroke-dasharray="4"/>
+                  <text x="130" y="28" text-anchor="middle" font-size="10" fill="#92400e" font-weight="bold">SATU TITIK WAKTU (Misal: 1942)</text>
+                  <text x="55" y="48" text-anchor="middle" font-size="9" fill="#b45309">Ekonomi</text>
+                  <text x="130" y="48" text-anchor="middle" font-size="9" fill="#b45309">Politik</text>
+                  <text x="205" y="48" text-anchor="middle" font-size="9" fill="#b45309">Sosial-Budaya</text>
+                </svg>
+                <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                  Mengkaji suatu peristiwa secara <strong>mendalam dan meluas</strong> pada satu kurun waktu tertentu dari berbagai aspek (ekonomi, politik, sosial).
+                  <br><em class="text-amber-900">Contoh: Kondisi sosial-ekonomi masyarakat Gorontalo saat Peristiwa Patriotik 23 Januari 1942.</em>
+                </p>
+              </div>
+            </div>
+
+            <!-- Kronologi, Perubahan & Keberlanjutan -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
+              <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+                <h4 class="font-bold text-slate-900 mb-1">🗓️ Kronologi & Anakronisme</h4>
+                <p class="text-xs sm:text-sm text-slate-600">Kronologi mencegah <strong>anakronisme</strong> (kerancuan waktu). Kita jadi paham peristiwa mana yang menjadi sebab dan mana yang menjadi akibat.</p>
+              </div>
+              <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+                <h4 class="font-bold text-slate-900 mb-1">🔄 Perubahan (Change)</h4>
+                <p class="text-xs sm:text-sm text-slate-600">Pergeseran pola kehidupan masyarakat, baik cepat (revolusi) maupun lambat (evolusi), seperti transisi alat tulis lontar ke buku digital.</p>
+              </div>
+              <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+                <h4 class="font-bold text-slate-900 mb-1">🔗 Keberlanjutan (Continuity)</h4>
+                <p class="text-xs sm:text-sm text-slate-600">Nilai atau tradisi lama yang tetap lestari hingga kini, misalnya falsafah Gorontalo <em>"Adati Hula-Hula'a to Syara'a, Syara'a Hula-Hula'a to Quru'ani"</em>.</p>
+              </div>
+            </div>
+          </div>
+          ${getMaterialCompletionBox('mod2')}
+        `;
+      }
+
+      if (modId === 'mod3') {
+        return `
+          <div class="bg-white rounded-3xl p-6 shadow-sm border border-slate-200 space-y-5">
+            <div>
+              <span class="inline-block px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-bold mb-2">Bukti & Fakta</span>
+              <h3 class="text-xl font-extrabold text-emerald-950">Sumber Sejarah & Semangat Tabayyun</h3>
+              <p class="text-sm text-slate-600 mt-1">Sejarah bukan karangan bebas. Setiap klaim sejarah harus didukung oleh <strong>sumber (jejak)</strong> yang dapat dipertanggungjawabkan.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div class="p-5 rounded-2xl bg-emerald-50 border border-emerald-200">
+                <h4 class="font-extrabold text-emerald-900 mb-2">📌 Berdasarkan Sifatnya</h4>
+                <ul class="space-y-2 text-xs sm:text-sm text-slate-700">
+                  <li><strong>• Sumber Primer:</strong> Kesaksian langsung dari pelaku/saksi mata atau benda asli yang dibuat pada zaman peristiwa tersebut (arsip asli, prasasti, foto sezaman, wawancara saksi hidup).</li>
+                  <li><strong>• Sumber Sekunder:</strong> Karya yang ditulis oleh pihak yang tidak mengalami langsung peristiwa itu, berdasarkan sumber primer (buku pelajaran, ensiklopedia, artikel sejarah modern).</li>
+                </ul>
+              </div>
+              <div class="p-5 rounded-2xl bg-amber-50 border border-amber-200">
+                <h4 class="font-extrabold text-amber-950 mb-2">📦 Berdasarkan Bentuknya</h4>
+                <ul class="space-y-2 text-xs sm:text-sm text-slate-700">
+                  <li><strong>• Sumber Tertulis:</strong> Prasasti, naskah kuno (manuskrip), surat kabar lama, piagam, catatan harian.</li>
+                  <li><strong>• Sumber Lisan:</strong> Wawancara langsung dengan pelaku/saksi sejarah (<em>oral history</em>) atau tradisi lisan.</li>
+                  <li><strong>• Sumber Benda (Artefak):</strong> Bangunan benteng, masjid kuno, mata uang lama, senjata tradisional, gerabah.</li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="p-5 rounded-2xl bg-gradient-to-r from-emerald-900 to-slate-900 text-white">
+              <div class="flex items-start gap-3">
+                <span class="text-2xl">⚖️</span>
+                <div>
+                  <h4 class="font-extrabold text-amber-300 mb-1">Nilai Islam: Prinsip Tabayyun (QS. Al-Hujurat: 6)</h4>
+                  <p class="text-xs sm:text-sm text-emerald-100 leading-relaxed">
+                    Islam mengajarkan kita untuk meneliti kebenaran berita (<em>tabayyun</em>) sebelum mempercayai dan menyebarkannya. Dalam ilmu sejarah, sikap tabayyun diwujudkan dengan memeriksa keaslian sumber primer agar kita terbebas dari hoaks sejarah.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+          ${getMaterialCompletionBox('mod3')}
+        `;
+      }
+
+      if (modId === 'mod4') {
+        return `
+          <div class="bg-white rounded-3xl p-6 shadow-sm border border-slate-200 space-y-5">
+            <div>
+              <span class="inline-block px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold mb-2">Metode Ilmiah</span>
+              <h3 class="text-xl font-extrabold text-emerald-950">5 Tahapan Penelitian Sejarah</h3>
+              <p class="text-sm text-slate-600 mt-1">Untuk menghasilkan kisah sejarah yang objektif, peneliti mengikuti lima langkah sistematis berikut:</p>
+            </div>
+
+            <div class="space-y-3">
+              ${[
+                { n: 1, t: 'Pemilihan Topik', d: 'Menentukan tema penelitian berdasarkan kedekatan emosional (minat) dan kedekatan intelektual (ketersediaan sumber).' },
+                { n: 2, t: 'Heuristik (Pengumpulan Sumber)', d: 'Mencari dan menghimpun berbagai jejak sejarah yang relevan, baik dari arsip, perpustakaan, museum, maupun wawancara saksi.' },
+                { n: 3, t: 'Verifikasi (Kritik Sumber)', d: 'Menguji keaslian fisik sumber (Kritik Ekstern: kertas, tinta, tahun) serta kebenaran isi sumber (Kritik Intern: kredibilitas penulis & kesesuaian fakta).' },
+                { n: 4, t: 'Interpretasi (Penafsiran)', d: 'Menghubungkan fakta-fakta yang sudah terverifikasi menjadi satu rangkaian sebab-akibat yang logis dan bermakna.' },
+                { n: 5, t: 'Historiografi (Penulisan Sejarah)', d: 'Menyajikan hasil penelitian ke dalam bentuk tulisan, laporan, esai, atau media kreatif yang sistematis dan mudah dipahami.' }
+              ].map(s => `
+                <div class="flex items-start gap-4 p-4 rounded-2xl bg-slate-50 border border-slate-200 hover:border-emerald-400 transition">
+                  <div class="w-9 h-9 rounded-xl bg-emerald-800 text-amber-300 font-extrabold flex items-center justify-center shrink-0">${s.n}</div>
+                  <div>
+                    <h4 class="font-extrabold text-emerald-950 text-sm sm:text-base">${s.t}</h4>
+                    <p class="text-xs sm:text-sm text-slate-600 mt-0.5">${s.d}</p>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+          ${getMaterialCompletionBox('mod4')}
+        `;
+      }
+
+      if (modId === 'mod5') {
+        return `
+          <div class="bg-white rounded-3xl p-6 shadow-sm border border-slate-200 space-y-5">
+            <div>
+              <span class="inline-block px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-bold mb-2">Karya & Presentasi</span>
+              <h3 class="text-xl font-extrabold text-emerald-950">Menyusun & Mempresentasikan Penelitian Sejarah</h3>
+              <p class="text-sm text-slate-600 mt-1">Sejarah yang hebat adalah sejarah yang dikomunikasikan dengan jujur, menarik, dan menginspirasi orang lain.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div class="p-5 rounded-2xl bg-emerald-50 border border-emerald-200">
+                <h4 class="font-extrabold text-emerald-900 mb-2">✍️ Struktur Laporan Sejarah Sederhana</h4>
+                <ol class="list-decimal list-inside space-y-1.5 text-xs sm:text-sm text-slate-700">
+                  <li><strong>Judul & Pendahuluan:</strong> Alasan memilih topik dan rumusan pertanyaan sejarah (5W+1H).</li>
+                  <li><strong>Pembahasan Kronologis/Tematis:</strong> Uraian fakta yang sudah ditafsirkan secara runtut.</li>
+                  <li><strong>Penutup & Ibrah:</strong> Kesimpulan utama dan hikmah bagi kehidupan masa kini.</li>
+                  <li><strong>Daftar Sumber (Referensi):</strong> Mencantumkan narasumber, arsip, atau buku secara jujur (amanah ilmiah).</li>
+                </ol>
+              </div>
+              <div class="p-5 rounded-2xl bg-amber-50 border border-amber-200">
+                <h4 class="font-extrabold text-amber-950 mb-2">🎨 Format Presentasi Modern</h4>
+                <ul class="space-y-1.5 text-xs sm:text-sm text-slate-700">
+                  <li>• <strong>Infografis Linimasa:</strong> Memvisualisasikan urutan peristiwa dengan ikon menarik.</li>
+                  <li>• <strong>Video Dokumenter Pendek / Vlog:</strong> Mengunjungi situs lokal (seperti Benteng Otanaha atau Masjid Hunto).</li>
+                  <li>• <strong>Podcast Sejarah:</strong> Berdialog santai namun berbasis fakta bersama teman sekelas.</li>
+                  <li>• <strong>Pameran Mini Kelas:</strong> Menampilkan foto lama, peta, dan ringkasan hasil wawancara.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+          ${getMaterialCompletionBox('mod5')}
+        `;
+      }
+      return '';
+    }
+
+    /*************************************************************************
+     * 7. KONTEN MISI INTERAKTIF (MODUL 1 - 5)
+     *************************************************************************/
+    function getModuleMisiHtml(modId) {
+      if (modId === 'mod1') {
+        return `
+          <!-- Misi 1A: Identifikasi Unsur Manusia, Ruang, Waktu -->
+          <div class="bg-white rounded-3xl p-6 shadow-sm border border-slate-200 space-y-4">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="font-extrabold text-emerald-950 text-base sm:text-lg">🎯 Misi 1A: Bedah Unsur Sejarah</h3>
+              <span class="text-xs font-bold px-2.5 py-1 rounded-full ${state.completedActivities.includes('m1_unsur') ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">
+                ${state.completedActivities.includes('m1_unsur') ? '✅ Tuntas (+40 XP)' : '🎁 +40 XP'}
+              </span>
+            </div>
+            <p class="text-sm text-slate-600">Bacalah cuplikan kisah sejarah lokal Gorontalo berikut, lalu tentukan unsur sejarah pada setiap potongan kalimat!</p>
+            <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-sm text-emerald-950 italic leading-relaxed">
+              "Pada <strong>23 Januari 1942</strong>, tokoh pejuang <strong>Nani Wartabone bersama rakyat</strong> memproklamasikan kemerdekaan lokal dan mengibarkan Merah Putih di <strong>halaman Kantor Pos Gorontalo</strong>."
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3" id="m1-unsur-cards">
+              <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50 space-y-2">
+                <p class="text-xs font-bold text-slate-500">Potongan 1:</p>
+                <p class="font-extrabold text-slate-800 text-sm">"Nani Wartabone & Rakyat"</p>
+                <select id="m1-u1" class="w-full p-2.5 rounded-xl border border-slate-300 bg-white text-sm font-semibold">
+                  <option value="">-- Pilih Unsur --</option>
+                  <option value="manusia">Unsur Manusia</option>
+                  <option value="ruang">Unsur Ruang</option>
+                  <option value="waktu">Unsur Waktu</option>
+                </select>
+              </div>
+              <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50 space-y-2">
+                <p class="text-xs font-bold text-slate-500">Potongan 2:</p>
+                <p class="font-extrabold text-slate-800 text-sm">"Halaman Kantor Pos Gorontalo"</p>
+                <select id="m1-u2" class="w-full p-2.5 rounded-xl border border-slate-300 bg-white text-sm font-semibold">
+                  <option value="">-- Pilih Unsur --</option>
+                  <option value="manusia">Unsur Manusia</option>
+                  <option value="ruang">Unsur Ruang</option>
+                  <option value="waktu">Unsur Waktu</option>
+                </select>
+              </div>
+              <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50 space-y-2">
+                <p class="text-xs font-bold text-slate-500">Potongan 3:</p>
+                <p class="font-extrabold text-slate-800 text-sm">"23 Januari 1942"</p>
+                <select id="m1-u3" class="w-full p-2.5 rounded-xl border border-slate-300 bg-white text-sm font-semibold">
+                  <option value="">-- Pilih Unsur --</option>
+                  <option value="manusia">Unsur Manusia</option>
+                  <option value="ruang">Unsur Ruang</option>
+                  <option value="waktu">Unsur Waktu</option>
+                </select>
+              </div>
+            </div>
+            <button onclick="checkM1Unsur()" class="px-5 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm transition">Periksa Jawaban</button>
+          </div>
+
+          <!-- Misi 1B: Cocokkan Kegunaan Sejarah -->
+          <div class="bg-white rounded-3xl p-6 shadow-sm border border-slate-200 space-y-4">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="font-extrabold text-emerald-950 text-base sm:text-lg">🧩 Misi 1B: Cocokkan Kegunaan Sejarah</h3>
+              <span class="text-xs font-bold px-2.5 py-1 rounded-full ${state.completedActivities.includes('m1_guna') ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">
+                ${state.completedActivities.includes('m1_guna') ? '✅ Tuntas (+40 XP)' : '🎁 +40 XP'}
+              </span>
+            </div>
+            <p class="text-sm text-slate-600">Pilih kegunaan sejarah yang paling tepat untuk setiap pengalaman siswa di bawah ini:</p>
+            <div class="space-y-3">
+              <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <p class="text-sm text-slate-800"><strong>Kasus 1:</strong> Setelah membaca biografi Sultan Amai yang gigih menyebarkan Islam dengan damai, Farhan termotivasi menjadi ketua OSIS yang amanah.</p>
+                <select id="m1-g1" class="sm:w-48 p-2.5 rounded-xl border border-slate-300 bg-white text-sm font-semibold shrink-0">
+                  <option value="">Pilih Kegunaan</option>
+                  <option value="edukatif">Edukatif</option>
+                  <option value="inspiratif">Inspiratif</option>
+                  <option value="rekreatif">Rekreatif</option>
+                </select>
+              </div>
+              <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <p class="text-sm text-slate-800"><strong>Kasus 2:</strong> Aisyah berkunjung ke Museum Purbakala dan menikmati keindahan arsitektur Masjid Hunto seolah berwisata ke abad ke-15.</p>
+                <select id="m1-g2" class="sm:w-48 p-2.5 rounded-xl border border-slate-300 bg-white text-sm font-semibold shrink-0">
+                  <option value="">Pilih Kegunaan</option>
+                  <option value="edukatif">Edukatif</option>
+                  <option value="inspiratif">Inspiratif</option>
+                  <option value="rekreatif">Rekreatif</option>
+                </select>
+              </div>
+              <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <p class="text-sm text-slate-800"><strong>Kasus 3:</strong> Dari kisah runtuhnya kerajaan akibat perpecahan internal, kelas X-2 belajar pentingnya menjaga persatuan dan musyawarah.</p>
+                <select id="m1-g3" class="sm:w-48 p-2.5 rounded-xl border border-slate-300 bg-white text-sm font-semibold shrink-0">
+                  <option value="">Pilih Kegunaan</option>
+                  <option value="edukatif">Edukatif</option>
+                  <option value="inspiratif">Inspiratif</option>
+                  <option value="rekreatif">Rekreatif</option>
+                </select>
+              </div>
+            </div>
+            <button onclick="checkM1Guna()" class="px-5 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm transition">Periksa Pencocokan</button>
+          </div>
+
+          <!-- Misi 1C: Eksplorasi Visual Benteng Otanaha -->
+          <div class="bg-white rounded-3xl p-6 shadow-sm border border-slate-200 space-y-4">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="font-extrabold text-emerald-950 text-base sm:text-lg">🏰 Misi 1C: Amati Situs & Temukan Nilai Sejarah</h3>
+              <span class="text-xs font-bold px-2.5 py-1 rounded-full ${state.completedActivities.includes('m1_hotspot') ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">
+                ${state.completedActivities.includes('m1_hotspot') ? '✅ Tuntas (+40 XP)' : '🎁 +40 XP'}
+              </span>
+            </div>
+            <p class="text-sm text-slate-600">Klik <strong>ketiga titik menyala (1, 2, 3)</strong> pada ilustrasi <strong>Benteng Otanaha (Gorontalo)</strong> di bawah ini untuk menemukan nilai sejarahnya!</p>
+
+            <div class="relative rounded-2xl overflow-hidden border border-emerald-200 bg-gradient-to-b from-sky-200 via-sky-100 to-emerald-200 p-4">
+              <!-- Ilustrasi SVG Benteng Otanaha & Danau Limboto -->
+              <svg viewBox="0 0 600 260" class="w-full h-auto max-h-64">
+                <!-- Matahari & Awan -->
+                <circle cx="510" cy="48" r="24" fill="#fde047" opacity="0.9"/>
+                <ellipse cx="120" cy="52" rx="35" ry="14" fill="#ffffff" opacity="0.8"/>
+                <ellipse cx="145" cy="48" rx="25" ry="12" fill="#ffffff" opacity="0.8"/>
+                <!-- Danau Limboto di kejauhan -->
+                <path d="M0 190 Q150 175 300 188 T600 180 L600 260 L0 260 Z" fill="#38bdf8" opacity="0.55"/>
+                <!-- Bukit Dembe -->
+                <path d="M40 260 Q220 90 430 260 Z" fill="#15803d"/>
+                <path d="M180 260 Q360 110 580 260 Z" fill="#166534"/>
+                <!-- Benteng Otanaha (Struktur Batu & Menara) -->
+                <rect x="200" y="105" width="110" height="55" rx="4" fill="#d6d3d1" stroke="#78716c" stroke-width="2"/>
+                <rect x="195" y="95" width="22" height="14" fill="#a8a29e"/>
+                <rect x="244" y="95" width="22" height="14" fill="#a8a29e"/>
+                <rect x="293" y="95" width="22" height="14" fill="#a8a29e"/>
+                <path d="M242 160 L242 132 Q255 120 268 132 L268 160 Z" fill="#44403c"/>
+                <!-- Tangga 348 Anak Tangga -->
+                <path d="M255 160 L215 245 L245 245 L270 160 Z" fill="#e7e5e4" stroke="#a8a29e" stroke-width="1.5"/>
+                <line x1="242" y1="185" x2="262" y2="185" stroke="#78716c" stroke-width="2"/>
+                <line x1="232" y1="205" x2="255" y2="205" stroke="#78716c" stroke-width="2"/>
+                <line x1="222" y1="225" x2="249" y2="225" stroke="#78716c" stroke-width="2"/>
+                <text x="20" y="245" font-size="12" font-weight="bold" fill="#064e3b">Ilustrasi Situs Benteng Otanaha & Danau Limboto</text>
+              </svg>
+
+              <!-- 3 Tombol Hotspot Interaktif -->
+              <button onclick="inspectHotspot(1)" id="hs-1" class="pulse-ring absolute top-[38%] left-[42%] w-9 h-9 rounded-full bg-amber-500 text-white font-extrabold text-sm shadow-lg border-2 border-white flex items-center justify-center">1</button>
+              <button onclick="inspectHotspot(2)" id="hs-2" class="pulse-ring absolute top-[68%] left-[38%] w-9 h-9 rounded-full bg-amber-500 text-white font-extrabold text-sm shadow-lg border-2 border-white flex items-center justify-center">2</button>
+              <button onclick="inspectHotspot(3)" id="hs-3" class="pulse-ring absolute top-[72%] left-[72%] w-9 h-9 rounded-full bg-amber-500 text-white font-extrabold text-sm shadow-lg border-2 border-white flex items-center justify-center">3</button>
+            </div>
+
+            <div id="hotspot-info" class="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-sm text-amber-950">
+              👆 Klik titik <strong>1, 2, dan 3</strong> pada ilustrasi di atas untuk mengungkap fakta & nilai sejarahnya!
+            </div>
+          </div>
+          ${getMisiCompletionBox('mod1')}
+        `;
+      }
+
+      if (modId === 'mod2') {
+        return `
+          <!-- Misi 2A: Susun Kronologi -->
+          <div class="bg-white rounded-3xl p-6 shadow-sm border border-slate-200 space-y-4">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="font-extrabold text-emerald-950 text-base sm:text-lg">⏳ Misi 2A: Susun Linimasa Kronologis</h3>
+              <span class="text-xs font-bold px-2.5 py-1 rounded-full ${state.completedActivities.includes('m2_krono') ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">
+                ${state.completedActivities.includes('m2_krono') ? '✅ Tuntas (+50 XP)' : '🎁 +50 XP'}
+              </span>
+            </div>
+            <p class="text-sm text-slate-600">Urutkan 4 peristiwa sejarah berikut dari yang <strong>paling awal (atas)</strong> hingga <strong>paling akhir (bawah)</strong> menggunakan tombol panah ▲ / ▼!</p>
+            <div id="krono-list" class="space-y-2.5"></div>
+            <button onclick="checkM2Krono()" class="px-5 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm transition">Verifikasi Urutan Kronologi</button>
+          </div>
+
+          <!-- Misi 2B: Lensa Diakronik vs Sinkronik -->
+          <div class="bg-white rounded-3xl p-6 shadow-sm border border-slate-200 space-y-4">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="font-extrabold text-emerald-950 text-base sm:text-lg">🔭 Misi 2B: Lensa Diakronik vs Sinkronik</h3>
+              <span class="text-xs font-bold px-2.5 py-1 rounded-full ${state.completedActivities.includes('m2_lensa') ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">
+                ${state.completedActivities.includes('m2_lensa') ? '✅ Tuntas (+50 XP)' : '🎁 +50 XP'}
+              </span>
+            </div>
+            <p class="text-sm text-slate-600">Tentukan apakah judul penelitian sejarah berikut menggunakan pendekatan <strong>Diakronik</strong> atau <strong>Sinkronik</strong>:</p>
+            <div id="lensa-cases" class="space-y-3"></div>
+            <button onclick="checkM2Lensa()" class="px-5 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm transition">Periksa Analisis Lensa</button>
+          </div>
+          ${getMisiCompletionBox('mod2')}
+        `;
+      }
+
+      if (modId === 'mod3') {
+        return `
+          <!-- Misi 3A: Lab Klasifikasi Sumber -->
+          <div class="bg-white rounded-3xl p-6 shadow-sm border border-slate-200 space-y-4">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="font-extrabold text-emerald-950 text-base sm:text-lg">🏺 Misi 3A: Lab Klasifikasi Sumber Sejarah</h3>
+              <span class="text-xs font-bold px-2.5 py-1 rounded-full ${state.completedActivities.includes('m3_lab') ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">
+                ${state.completedActivities.includes('m3_lab') ? '✅ Tuntas (+50 XP)' : '🎁 +50 XP'}
+              </span>
+            </div>
+            <p class="text-sm text-slate-600">Klasifikasikan 4 temuan arsip berikut berdasarkan sifatnya (<strong>Primer / Sekunder</strong>) dan bentuknya (<strong>Tertulis / Lisan / Benda</strong>):</p>
+            <div id="m3-lab-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+            <button onclick="checkM3Lab()" class="px-5 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm transition">Periksa Klasifikasi Lab</button>
+          </div>
+
+          <!-- Misi 3B: Misi Tabayyun Sejarawan -->
+          <div class="bg-white rounded-3xl p-6 shadow-sm border border-slate-200 space-y-4">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="font-extrabold text-emerald-950 text-base sm:text-lg">⚖️ Misi 3B: Kasus Tabayyun Sejarawan</h3>
+              <span class="text-xs font-bold px-2.5 py-1 rounded-full ${state.completedActivities.includes('m3_tabayyun') ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">
+                ${state.completedActivities.includes('m3_tabayyun') ? '✅ Tuntas (+40 XP)' : '🎁 +40 XP'}
+              </span>
+            </div>
+            <div class="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-sm text-amber-950 space-y-2">
+              <p><strong>Skenario:</strong> Di media sosial beredar unggahan viral tanpa sumber yang mengklaim sebuah masjid tua dibangun pada tahun 1990. Namun, di prasasti kayu asli masjid tersebut tertulis angka tahun 1495 M dan didukung arsip cagar budaya daerah.</p>
+              <p class="font-bold">Sebagai pelajar Muslim yang menerapkan prinsip <em>Tabayyun</em> dan metode sejarah, langkah mana yang paling tepat?</p>
+            </div>
+            <div class="space-y-2.5" id="m3-tabayyun-options">
+              <button onclick="checkM3Tabayyun('a')" class="w-full text-left p-4 rounded-2xl border border-slate-200 hover:border-emerald-500 hover:bg-emerald-50 text-sm transition">
+                <strong>A.</strong> Langsung membagikan unggahan media sosial tersebut karena sudah disukai ribuan orang.
+              </button>
+              <button onclick="checkM3Tabayyun('b')" class="w-full text-left p-4 rounded-2xl border border-slate-200 hover:border-emerald-500 hover:bg-emerald-50 text-sm transition">
+                <strong>B.</strong> Memverifikasi dengan membandingkan bukti primer (prasasti asli & arsip cagar budaya) lalu meluruskan informasi secara santun.
+              </button>
+              <button onclick="checkM3Tabayyun('c')" class="w-full text-left p-4 rounded-2xl border border-slate-200 hover:border-emerald-500 hover:bg-emerald-50 text-sm transition">
+                <strong>C.</strong> Mengabaikan kedua informasi karena semua catatan masa lalu tidak bisa dipercaya.
+              </button>
+            </div>
+            <div id="m3-tabayyun-feedback" class="hidden p-4 rounded-2xl text-sm font-medium"></div>
+          </div>
+          ${getMisiCompletionBox('mod3')}
+        `;
+      }
+
+      if (modId === 'mod4') {
+        return `
+          <!-- Misi 4A: Simulator Alur Riset -->
+          <div class="bg-white rounded-3xl p-6 shadow-sm border border-slate-200 space-y-4">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="font-extrabold text-emerald-950 text-base sm:text-lg">🧭 Misi 4A: Pandu Tim Peneliti Muda</h3>
+              <span class="text-xs font-bold px-2.5 py-1 rounded-full ${state.completedActivities.includes('m4_alur') ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">
+                ${state.completedActivities.includes('m4_alur') ? '✅ Tuntas (+50 XP)' : '🎁 +50 XP'}
+              </span>
+            </div>
+            <p class="text-sm text-slate-600">Aisyah dan Salman sedang meneliti <em>"Sejarah Pendidikan Islam di Gorontalo"</em>. Pasangkan setiap aktivitas mereka dengan tahapan penelitian sejarah yang tepat!</p>
+            <div id="m4-alur-list" class="space-y-3"></div>
+            <button onclick="checkM4Alur()" class="px-5 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm transition">Periksa Tahapan Riset</button>
+          </div>
+
+          <!-- Misi 4B: Klinik Kritik Ekstern vs Intern -->
+          <div class="bg-white rounded-3xl p-6 shadow-sm border border-slate-200 space-y-4">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="font-extrabold text-emerald-950 text-base sm:text-lg">🔬 Misi 4B: Klinik Kritik Ekstern vs Intern</h3>
+              <span class="text-xs font-bold px-2.5 py-1 rounded-full ${state.completedActivities.includes('m4_kritik') ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">
+                ${state.completedActivities.includes('m4_kritik') ? '✅ Tuntas (+50 XP)' : '🎁 +50 XP'}
+              </span>
+            </div>
+            <p class="text-sm text-slate-600">Tentukan apakah tindakan verifikasi berikut termasuk <strong>Kritik Ekstern</strong> (fisik/keaslian) atau <strong>Kritik Intern</strong> (isi/kredibilitas):</p>
+            <div id="m4-kritik-list" class="space-y-3"></div>
+            <button onclick="checkM4Kritik()" class="px-5 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm transition">Periksa Klinik Kritik</button>
+          </div>
+          ${getMisiCompletionBox('mod4')}
+        `;
+      }
+
+      if (modId === 'mod5') {
+        return `
+          <!-- Misi 5A: Studio Mini Rancangan Penelitian Sejarah -->
+          <div class="bg-white rounded-3xl p-6 shadow-sm border border-slate-200 space-y-4">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="font-extrabold text-emerald-950 text-base sm:text-lg">🎬 Misi 5A: Studio Mini Peneliti Muda</h3>
+              <span class="text-xs font-bold px-2.5 py-1 rounded-full ${state.completedActivities.includes('m5_studio') ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">
+                ${state.completedActivities.includes('m5_studio') ? '✅ Tuntas (+60 XP)' : '🎁 +60 XP'}
+              </span>
+            </div>
+            <p class="text-sm text-slate-600">Susun rancangan proyek penelitian sejarah sederhana milikmu! Setelah selesai, kamu bisa menyalin hasilnya untuk tugas kelas.</p>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">1. Topik Sejarah Lokal / Sekolah / Keluarga</label>
+                <input id="proj-topic" type="text" value="${escapeHtml(state.projectDraft.topic)}" placeholder="Misal: Sejarah Berdirinya SMA IT Al Ishlah" class="w-full p-3 rounded-xl border border-slate-300 text-sm focus:border-emerald-600 outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">2. Pendekatan Berpikir Sejarah</label>
+                <select id="proj-approach" class="w-full p-3 rounded-xl border border-slate-300 text-sm bg-white focus:border-emerald-600 outline-none">
+                  <option value="Diakronik (Menelusuri perkembangan dari awal hingga kini)" ${state.projectDraft.approach.includes('Diakronik') ? 'selected' : ''}>Diakronik (Perkembangan lintas waktu)</option>
+                  <option value="Sinkronik (Mengkaji aspek sosial-budaya pada satu masa)" ${state.projectDraft.approach.includes('Sinkronik') ? 'selected' : ''}>Sinkronik (Mendalam pada satu kurun waktu)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">3. Rencana Sumber Primer yang Akan Dicari (Heuristik)</label>
+                <textarea id="proj-sources" rows="3" placeholder="Contoh: Wawancara dengan pengurus masjid/tokoh pendiri, foto dokumentasi lama, dan arsip sekolah..." class="w-full p-3 rounded-xl border border-slate-300 text-sm focus:border-emerald-600 outline-none">${escapeHtml(state.projectDraft.sources)}</textarea>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">4. Nilai Ibrah & Format Presentasi Pilihan</label>
+                <textarea id="proj-ibrah" rows="3" placeholder="Contoh: Meneladani semangat gotong royong pendiri. Akan dipresentasikan dalam bentuk Infografis & Vlog 3 menit." class="w-full p-3 rounded-xl border border-slate-300 text-sm focus:border-emerald-600 outline-none">${escapeHtml(state.projectDraft.ibrah)}</textarea>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap gap-3">
+              <button onclick="generateProjectCard()" class="px-5 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm transition">✨ Buat Kartu Rancangan</button>
+              <button onclick="copyProjectCard()" class="px-5 py-2.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 font-bold text-sm transition">📋 Salin Teks Rancangan</button>
+            </div>
+
+            <div id="project-preview" class="hidden p-5 rounded-2xl bg-gradient-to-br from-emerald-50 to-amber-50 border-2 border-emerald-300 space-y-2 text-sm"></div>
+          </div>
+
+          <!-- Misi 5B: Cek Etika Presentasi & Amanah Ilmiah -->
+          <div class="bg-white rounded-3xl p-6 shadow-sm border border-slate-200 space-y-4">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="font-extrabold text-emerald-950 text-base sm:text-lg">🎤 Misi 5B: Etika & Amanah Ilmiah Sejarawan</h3>
+              <span class="text-xs font-bold px-2.5 py-1 rounded-full ${state.completedActivities.includes('m5_etika') ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">
+                ${state.completedActivities.includes('m5_etika') ? '✅ Tuntas (+40 XP)' : '🎁 +40 XP'}
+              </span>
+            </div>
+            <p class="text-sm text-slate-600">Centang <strong>3 kebiasaan yang benar dan beradab</strong> saat menyusun & mempresentasikan hasil penelitian sejarah:</p>
+            <div class="space-y-2.5" id="m5-etika-list">
+              <label class="flex items-start gap-3 p-3.5 rounded-2xl bg-slate-50 border border-slate-200 cursor-pointer hover:bg-emerald-50">
+                <input type="checkbox" value="1" class="mt-1 w-4 h-4 accent-emerald-700 m5-chk" />
+                <span class="text-sm text-slate-800">Mencantumkan nama narasumber dan daftar buku/arsip yang dikutip (anti-plagiarisme).</span>
+              </label>
+              <label class="flex items-start gap-3 p-3.5 rounded-2xl bg-slate-50 border border-slate-200 cursor-pointer hover:bg-emerald-50">
+                <input type="checkbox" value="0" class="mt-1 w-4 h-4 accent-emerald-700 m5-chk" />
+                <span class="text-sm text-slate-800">Mengubah angka tahun peristiwa agar cerita terdengar lebih dramatis saat presentasi.</span>
+              </label>
+              <label class="flex items-start gap-3 p-3.5 rounded-2xl bg-slate-50 border border-slate-200 cursor-pointer hover:bg-emerald-50">
+                <input type="checkbox" value="1" class="mt-1 w-4 h-4 accent-emerald-700 m5-chk" />
+                <span class="text-sm text-slate-800">Menyampaikan fakta sejarah secara objektif dan menutup presentasi dengan nilai ibrah.</span>
+              </label>
+              <label class="flex items-start gap-3 p-3.5 rounded-2xl bg-slate-50 border border-slate-200 cursor-pointer hover:bg-emerald-50">
+                <input type="checkbox" value="1" class="mt-1 w-4 h-4 accent-emerald-700 m5-chk" />
+                <span class="text-sm text-slate-800">Meminta izin dengan santun sebelum merekam wawancara tokoh masyarakat.</span>
+              </label>
+            </div>
+            <button onclick="checkM5Etika()" class="px-5 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm transition">Periksa Etika Ilmiah</button>
+          </div>
+          ${getMisiCompletionBox('mod5')}
+        `;
+      }
+      return '';
+    }
+
+    /*************************************************************************
+     * 8. KONTEN TAB REFLEKSI & IBRAH
+     *************************************************************************/
+    const IBRAH_PROMPTS = {
+      mod1: 'Setelah memahami makna syajarah serta QS. Yusuf: 111 dan QS. Al-Hasyr: 18, satu pelajaran masa lalu apa yang ingin kamu jadikan bekal untuk memperbaiki masa depanmu?',
+      mod2: 'Berpikir kronologis melatih kita memahami sebab-akibat. Menurutmu, kebiasaan baik apa yang jika kamu bangun hari ini akan membawa perubahan besar 5 tahun ke depan?',
+      mod3: 'Di era media sosial yang penuh informasi cepat, bagaimana kamu akan menerapkan semangat Tabayyun (QS. Al-Hujurat: 6) seperti seorang sejarawan yang kritis?',
+      mod4: 'Tahapan penelitian sejarah menuntut kesabaran dan kejujuran ilmiah. Sikap apa dari proses riset sejarah yang paling bermanfaat dalam kehidupanmu sebagai pelajar Muslim?',
+      mod5: 'Sejarah lokal Gorontalo kaya akan nilai keislaman dan kepahlawanan. Kontribusi positif apa yang ingin kamu torehkan agar kelak dikenang sebagai jejak kebaikan?'
+    };
+
+    function getModuleIbrahHtml(modId) {
+      const savedText = state.reflections[modId] || '';
+      const modIdx = MODULES.findIndex(m => m.id === modId);
+      const mod = MODULES[modIdx];
+      const prog = getModuleProgress(mod);
+      const nextMod = MODULES[modIdx + 1];
+
+      return `
+        <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-200 space-y-5">
+          <div class="flex items-start gap-3">
+            <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center text-2xl shrink-0">🕌</div>
+            <div>
+              <h3 class="text-xl font-extrabold text-emerald-950">Tahap 3: Refleksi & Jurnal Ibrah</h3>
+              <p class="text-sm text-slate-600 mt-1">${IBRAH_PROMPTS[modId]}</p>
+            </div>
+          </div>
+
+          <textarea id="ibrah-textarea" rows="5" placeholder="Tuliskan refleksi dan ibrah pribadimu di sini (minimal 10 karakter)..." class="w-full p-4 rounded-2xl border border-slate-300 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100 outline-none text-sm leading-relaxed">${escapeHtml(savedText)}</textarea>
+
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <span class="text-xs text-slate-500">Menyimpan Jurnal Ibrah akan menuntaskan Modul ${mod.num}${nextMod ? ` & membuka Modul ${nextMod.num}` : ' & membuka Sertifikat'}.</span>
+            <button onclick="saveReflection('${modId}')" class="px-6 py-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-extrabold text-sm shadow transition">
+              💾 Simpan ke Jurnal Ibrah (+20 XP)
+            </button>
+          </div>
+
+          ${prog.isCompleted ? `
+            <div class="mt-4 p-5 rounded-2xl bg-gradient-to-r from-emerald-800 to-emerald-950 text-white flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+              <div>
+                <p class="text-xs font-extrabold uppercase tracking-wider text-amber-300 mb-1">🎉 Modul ${mod.num} Tuntas 100%!</p>
+                <p class="text-sm text-emerald-100">
+                  ${nextMod ? `Selamat, <strong>Modul ${nextMod.num}: ${nextMod.title}</strong> kini sudah terbuka!` : 'MasyaAllah! Kamu telah menyelesaikan seluruh 5 Modul Sejarah Kelas X.'}
+                </p>
+              </div>
+              ${nextMod ? `
+                <button onclick="openModule('${nextMod.id}')" class="px-5 py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-emerald-950 font-extrabold text-sm shadow transition shrink-0">
+                  Lanjut ke Modul ${nextMod.num} →
+                </button>
+              ` : `
+                <button onclick="openModal('modal-badges')" class="px-5 py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-emerald-950 font-extrabold text-sm shadow transition shrink-0">
+                  🏆 Buka Sertifikat Saya
+                </button>
+              `}
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    function saveReflection(modId) {
+      const txt = document.getElementById('ibrah-textarea').value.trim();
+      if (txt.length < 10) {
+        showToast('Tuliskan refleksimu sedikit lebih lengkap (minimal 10 karakter) ya!', 'error');
+        return;
+      }
+      const isFirst = !state.reflections[modId];
+      state.reflections[modId] = txt;
+      if (isFirst) {
+        state.xp += 20;
+        showToast('✨ +20 XP! Catatan Ibrah berhasil disimpan ke jurnalmu.', 'success');
+      } else {
+        showToast('✅ Catatan Ibrah berhasil diperbarui.', 'info');
+      }
+      saveState();
+      renderModuleView(modId);
+    }
+
+    /*************************************************************************
+     * 9. INTERACTIVE MISSION LOGIC
+     *************************************************************************/
+
+    // --- MODUL 1 ---
+    function checkM1Unsur() {
+      const u1 = document.getElementById('m1-u1').value;
+      const u2 = document.getElementById('m1-u2').value;
+      const u3 = document.getElementById('m1-u3').value;
+      if (u1 === 'manusia' && u2 === 'ruang' && u3 === 'waktu') {
+        completeActivity('m1_unsur', 40, 'Tepat sekali! Kamu menguasai 3 unsur utama sejarah.');
+        renderModuleView('mod1');
+      } else {
+        showToast('Belum tepat semua. Ingat: Siapa (Manusia), Di mana (Ruang), Kapan (Waktu).', 'error');
+      }
+    }
+
+    function checkM1Guna() {
+      const g1 = document.getElementById('m1-g1').value;
+      const g2 = document.getElementById('m1-g2').value;
+      const g3 = document.getElementById('m1-g3').value;
+      if (g1 === 'inspiratif' && g2 === 'rekreatif' && g3 === 'edukatif') {
+        completeActivity('m1_guna', 40, 'Mantap! Kamu berhasil membedakan kegunaan edukatif, inspiratif, dan rekreatif.');
+        renderModuleView('mod1');
+      } else {
+        showToast('Coba cek lagi ya! Memotivasi = Inspiratif, Wisata/Kagum = Rekreatif, Pelajaran bijak = Edukatif.', 'error');
+      }
+    }
+
+    let hotspotVisited = new Set();
+    const HOTSPOT_DATA = {
+      1: '<strong>1. Struktur Batu Benteng (Abad ke-16):</strong> Dibangun dari campuran pasir, batu kapur, dan putih telur burung maleo. <em>Nilai Sejarah:</em> Bukti kecerdasan teknologi arsitektur dan semangat pertahanan leluhur Gorontalo.',
+      2: '<strong>2. 348 Anak Tangga Menuju Puncak:</strong> Pendakian menuju benteng melambangkan ketekunan dan perjuangan. <em>Ibrah:</em> Kemuliaan dan kemenangan selalu membutuhkan usaha sungguh-sungguh.',
+      3: '<strong>3. Panorama Danau Limboto:</strong> Lokasi benteng dipilih di puncak bukit agar strategis mengawasi perairan. <em>Nilai Sejarah:</em> Menunjukkan hubungan erat antara unsur <strong>Ruang (geografis)</strong> dan strategi manusia.'
+    };
+
+    function inspectHotspot(num) {
+      hotspotVisited.add(num);
+      const btn = document.getElementById(`hs-${num}`);
+      if (btn) {
+        btn.classList.remove('bg-amber-500', 'pulse-ring');
+        btn.classList.add('bg-emerald-600');
+      }
+      document.getElementById('hotspot-info').innerHTML = `
+        <p>${HOTSPOT_DATA[num]}</p>
+        <p class="text-xs font-bold text-emerald-800 mt-2">Titik dieksplorasi: ${hotspotVisited.size} / 3</p>
+      `;
+      if (hotspotVisited.size === 3) {
+        completeActivity('m1_hotspot', 40, 'Luar biasa! Seluruh nilai sejarah Benteng Otanaha telah kamu temukan.');
+        renderModuleView('mod1');
+      }
+    }
+
+    // --- MODUL 2 ---
+    let kronoItems = [
+      { id: 3, text: 'Peristiwa Patriotik 23 Januari 1942 di Gorontalo (Nani Wartabone)', year: '1942' },
+      { id: 1, text: 'Sultan Amai memeluk Islam dan mendirikan Masjid Hunto di Gorontalo', year: '1495' },
+      { id: 4, text: 'Proklamasi Kemerdekaan Republik Indonesia di Jakarta', year: '1945' },
+      { id: 2, text: 'Sumpah Pemuda mempersatukan semangat kebangsaan Nusantara', year: '1928' }
+    ];
+
+    const LENSA_CASES = [
+      { id: 'l1', text: 'Evolusi sistem transportasi masyarakat Gorontalo dari perahu tradisional (1900) hingga bandara modern (2025).', ans: 'diakronik' },
+      { id: 'l2', text: 'Analisis kondisi ekonomi, sosial, dan budaya masyarakat Nusantara tepat pada masa Proklamasi Agustus 1945.', ans: 'sinkronik' },
+      { id: 'l3', text: 'Perkembangan organisasi pergerakan Islam di Indonesia dari tahun 1911 sampai 1945.', ans: 'diakronik' }
+    ];
+
+    function renderKronoList() {
+      const el = document.getElementById('krono-list');
+      if (!el) return;
+      el.innerHTML = kronoItems.map((item, idx) => `
+        <div class="flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
+          <div class="flex items-center gap-3">
+            <span class="w-7 h-7 rounded-lg bg-emerald-800 text-amber-300 font-bold text-xs flex items-center justify-center shrink-0">${idx + 1}</span>
+            <p class="text-sm font-semibold text-slate-800">${item.text}</p>
+          </div>
+          <div class="flex items-center gap-1 shrink-0">
+            <button onclick="moveKrono(${idx}, -1)" class="w-8 h-8 rounded-lg bg-white border border-slate-300 hover:bg-emerald-100 text-xs font-bold ${idx === 0 ? 'opacity-30 pointer-events-none' : ''}">▲</button>
+            <button onclick="moveKrono(${idx}, 1)" class="w-8 h-8 rounded-lg bg-white border border-slate-300 hover:bg-emerald-100 text-xs font-bold ${idx === kronoItems.length - 1 ? 'opacity-30 pointer-events-none' : ''}">▼</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function moveKrono(idx, dir) {
+      const target = idx + dir;
+      if (target < 0 || target >= kronoItems.length) return;
+      [kronoItems[idx], kronoItems[target]] = [kronoItems[target], kronoItems[idx]];
+      renderKronoList();
+    }
+
+    function checkM2Krono() {
+      const isCorrect = kronoItems.every((item, idx) => item.id === idx + 1);
+      if (isCorrect) {
+        completeActivity('m2_krono', 50, 'Sempurna! Urutan kronologis 1495 → 1928 → 1942 → 1945 sangat tepat.');
+        renderModuleView('mod2');
+      } else {
+        showToast('Urutan waktunya masih tertukar. Mulai dari masa Kesultanan Gorontalo (abad ke-15) hingga 1945!', 'error');
+      }
+    }
+
+    function renderLensaCases() {
+      const el = document.getElementById('lensa-cases');
+      if (!el) return;
+      el.innerHTML = LENSA_CASES.map((c, i) => `
+        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <p class="text-sm text-slate-800"><strong>Kasus ${i + 1}:</strong> ${c.text}</p>
+          <select id="${c.id}" class="sm:w-44 p-2.5 rounded-xl border border-slate-300 bg-white text-sm font-semibold shrink-0">
+            <option value="">-- Pilih Lensa --</option>
+            <option value="diakronik">Diakronik</option>
+            <option value="sinkronik">Sinkronik</option>
+          </select>
+        </div>
+      `).join('');
+    }
+
+    function checkM2Lensa() {
+      const allCorrect = LENSA_CASES.every(c => document.getElementById(c.id).value === c.ans);
+      if (allCorrect) {
+        completeActivity('m2_lensa', 50, 'Hebat! Kamu tajam membedakan lensa Diakronik dan Sinkronik.');
+        renderModuleView('mod2');
+      } else {
+        showToast('Cek lagi ya! Rentang waktu panjang = Diakronik; Satu waktu tapi banyak aspek = Sinkronik.', 'error');
+      }
+    }
+
+    // --- MODUL 3 ---
+    const M3_ITEMS = [
+      { id: 's1', icon: '🎙️', title: 'Rekaman wawancara langsung dengan veteran pejuang kemerdekaan', sifat: 'primer', bentuk: 'lisan' },
+      { id: 's2', icon: '📘', title: 'Buku Sejarah Indonesia terbitan tahun 2024 karya sejarawan masa kini', sifat: 'sekunder', bentuk: 'tertulis' },
+      { id: 's3', icon: '🪙', title: 'Mata uang koin asli peninggalan masa Kesultanan abad ke-17', sifat: 'primer', bentuk: 'benda' },
+      { id: 's4', icon: '📰', title: 'Surat kabar asli yang terbit pada tanggal 18 Agustus 1945', sifat: 'primer', bentuk: 'tertulis' }
+    ];
+
+    function renderM3Lab() {
+      const el = document.getElementById('m3-lab-grid');
+      if (!el) return;
+      el.innerHTML = M3_ITEMS.map(item => `
+        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+          <div class="flex items-start gap-2.5">
+            <span class="text-2xl">${item.icon}</span>
+            <p class="text-sm font-bold text-slate-800">${item.title}</p>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <select id="${item.id}-sifat" class="p-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold">
+              <option value="">Sifat Sumber</option>
+              <option value="primer">Primer</option>
+              <option value="sekunder">Sekunder</option>
+            </select>
+            <select id="${item.id}-bentuk" class="p-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold">
+              <option value="">Bentuk Sumber</option>
+              <option value="tertulis">Tertulis</option>
+              <option value="lisan">Lisan</option>
+              <option value="benda">Benda</option>
+            </select>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function checkM3Lab() {
+      const ok = M3_ITEMS.every(it =>
+        document.getElementById(`${it.id}-sifat`).value === it.sifat &&
+        document.getElementById(`${it.id}-bentuk`).value === it.bentuk
+      );
+      if (ok) {
+        completeActivity('m3_lab', 50, 'Brilian! Klasifikasi sumber sejarahmu 100% akurat.');
+        renderModuleView('mod3');
+      } else {
+        showToast('Masih ada yang keliru. Ingat: sezaman/saksi langsung = Primer; tulisan peneliti belakangan = Sekunder.', 'error');
+      }
+    }
+
+    function checkM3Tabayyun(choice) {
+      const fb = document.getElementById('m3-tabayyun-feedback');
+      fb.classList.remove('hidden', 'bg-emerald-100', 'text-emerald-900', 'bg-rose-100', 'text-rose-900');
+      if (choice === 'b') {
+        fb.classList.add('bg-emerald-100', 'text-emerald-900');
+        fb.innerHTML = '✅ <strong>Tepat sekali!</strong> Prinsip <em>Tabayyun</em> dan metode sejarah menuntut kita memeriksa bukti primer yang sahih sebelum menyimpulkan atau membagikan informasi.';
+        completeActivity('m3_tabayyun', 40, 'Sikap Tabayyun Sejarawan berhasil diterapkan!');
+        setTimeout(() => renderModuleView('mod3'), 1200);
+      } else {
+        fb.classList.add('bg-rose-100', 'text-rose-900');
+        fb.innerHTML = '❌ Kurang tepat. Seorang Muslim dan peneliti sejarah tidak mudah percaya viralitas tanpa cek fakta, dan juga tidak bersikap apatis terhadap bukti asli.';
+      }
+    }
+
+    // --- MODUL 4 ---
+    const M4_ALUR = [
+      { id: 'a1', text: 'Mengunjungi perpustakaan daerah dan mewawancarai tokoh ulama setempat untuk mencari data.', ans: 'heuristik' },
+      { id: 'a2', text: 'Memeriksa apakah surat keputusan pendirian madrasah tahun 1950 benar-benar asli dan isinya dapat dipercaya.', ans: 'verifikasi' },
+      { id: 'a3', text: 'Menghubungkan fakta perkembangan madrasah dengan meningkatnya minat belajar masyarakat.', ans: 'interpretasi' },
+      { id: 'a4', text: 'Menulis laporan lengkap sejarah pendidikan Islam secara runtut dan menarik.', ans: 'historiografi' }
+    ];
+
+    const M4_KRITIK = [
+      { id: 'k1', text: 'Menguji jenis kertas, stempel, dan gaya tulisan tangan pada naskah perjanjian kuno.', ans: 'ekstern' },
+      { id: 'k2', text: 'Membandingkan isi kesaksian dua narasumber untuk memastikan tidak ada bias atau kebohongan.', ans: 'intern' },
+      { id: 'k3', text: 'Memeriksa usia tinta dan keutuhan fisik prasasti batu di sebuah situs.', ans: 'ekstern' }
+    ];
+
+    function renderM4Activities() {
+      const elAlur = document.getElementById('m4-alur-list');
+      if (elAlur) {
+        elAlur.innerHTML = M4_ALUR.map((a, i) => `
+          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <p class="text-sm text-slate-800"><strong>Aktivitas ${i + 1}:</strong> ${a.text}</p>
+            <select id="${a.id}" class="sm:w-44 p-2.5 rounded-xl border border-slate-300 bg-white text-sm font-semibold shrink-0">
+              <option value="">Pilih Tahap</option>
+              <option value="heuristik">Heuristik</option>
+              <option value="verifikasi">Verifikasi</option>
+              <option value="interpretasi">Interpretasi</option>
+              <option value="historiografi">Historiografi</option>
+            </select>
+          </div>
+        `).join('');
+      }
+
+      const elKritik = document.getElementById('m4-kritik-list');
+      if (elKritik) {
+        elKritik.innerHTML = M4_KRITIK.map((k, i) => `
+          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <p class="text-sm text-slate-800"><strong>Kasus ${i + 1}:</strong> ${k.text}</p>
+            <select id="${k.id}" class="sm:w-44 p-2.5 rounded-xl border border-slate-300 bg-white text-sm font-semibold shrink-0">
+              <option value="">Jenis Kritik</option>
+              <option value="ekstern">Kritik Ekstern</option>
+              <option value="intern">Kritik Intern</option>
+            </select>
+          </div>
+        `).join('');
+      }
+    }
+
+    function checkM4Alur() {
+      if (M4_ALUR.every(a => document.getElementById(a.id).value === a.ans)) {
+        completeActivity('m4_alur', 50, 'Keren! Kamu sudah hafal dan paham alur penelitian sejarah.');
+        renderModuleView('mod4');
+      } else {
+        showToast('Masih ada tahapan yang tertukar. Ingat: Cari = Heuristik, Uji = Verifikasi, Tafsir = Interpretasi, Tulis = Historiografi.', 'error');
+      }
+    }
+
+    function checkM4Kritik() {
+      if (M4_KRITIK.every(k => document.getElementById(k.id).value === k.ans)) {
+        completeActivity('m4_kritik', 50, 'Tepat! Kritik Ekstern = fisik luar; Kritik Intern = kebenaran isi.');
+        renderModuleView('mod4');
+      } else {
+        showToast('Cek lagi ya! Fisik/kertas/tinta = Ekstern; Isi/kesaksian = Intern.', 'error');
+      }
+    }
+
+    // --- MODUL 5 ---
+    function generateProjectCard() {
+      const topic = document.getElementById('proj-topic').value.trim();
+      const approach = document.getElementById('proj-approach').value;
+      const sources = document.getElementById('proj-sources').value.trim();
+      const ibrah = document.getElementById('proj-ibrah').value.trim();
+
+      if (topic.length < 5 || sources.length < 10 || ibrah.length < 10) {
+        showToast('Lengkapi topik, rencana sumber, dan nilai ibrah terlebih dahulu ya!', 'error');
+        return;
+      }
+
+      state.projectDraft = { topic, approach, sources, ibrah };
+      saveState();
+
+      const preview = document.getElementById('project-preview');
+      preview.classList.remove('hidden');
+      preview.innerHTML = `
+        <div class="flex items-center justify-between border-b border-emerald-200 pb-2 mb-2">
+          <span class="font-extrabold text-emerald-900">📜 KARTU RANCANGAN PENELITIAN SEJARAH</span>
+          <span class="text-xs font-bold text-amber-800">${escapeHtml(state.studentName)}</span>
+        </div>
+        <p><strong>Topik:</strong> ${escapeHtml(topic)}</p>
+        <p><strong>Pendekatan:</strong> ${escapeHtml(approach)}</p>
+        <p><strong>Rencana Sumber (Heuristik):</strong> ${escapeHtml(sources)}</p>
+        <p><strong>Nilai Ibrah & Presentasi:</strong> ${escapeHtml(ibrah)}</p>
+      `;
+
+      completeActivity('m5_studio', 60, 'Kartu Rancangan Penelitian Sejarahmu siap dipresentasikan!');
+      setTimeout(() => renderModuleView('mod5'), 1000);
+    }
+
+    function copyProjectCard() {
+      const d = state.projectDraft;
+      if (!d.topic || !d.sources) {
+        showToast('Buat kartu rancangan terlebih dahulu sebelum menyalin.', 'error');
+        return;
+      }
+      const textToCopy =
+`RANCANGAN PENELITIAN SEJARAH KELAS X
+SMA IT Al Ishlah Gorontalo
+Peneliti: ${state.studentName}
+----------------------------------
+1. Topik: ${d.topic}
+2. Pendekatan: ${d.approach}
+3. Rencana Sumber Primer: ${d.sources}
+4. Nilai Ibrah & Format Presentasi: ${d.ibrah}`;
+
+      // Menggunakan document.execCommand('copy') agar aman di dalam iframe
+      const tempArea = document.createElement('textarea');
+      tempArea.value = textToCopy;
+      tempArea.style.position = 'fixed';
+      tempArea.style.left = '-9999px';
+      document.body.appendChild(tempArea);
+      tempArea.select();
+      try {
+        document.execCommand('copy');
+        showToast('📋 Rancangan penelitian berhasil disalin ke clipboard!', 'success');
+      } catch (err) {
+        showToast('Gagal menyalin otomatis. Silakan blok teks pada kartu rancangan.', 'error');
+      }
+      document.body.removeChild(tempArea);
+    }
+
+    function checkM5Etika() {
+      const checks = Array.from(document.querySelectorAll('.m5-chk'));
+      const valid = checks.every(ch => (ch.value === '1' && ch.checked) || (ch.value === '0' && !ch.checked));
+      if (valid) {
+        completeActivity('m5_etika', 40, 'Luar biasa! Kamu menjunjung tinggi amanah ilmiah seorang sejarawan Muslim.');
+        renderModuleView('mod5');
+      } else {
+        showToast('Periksa kembali pilihanmu! Ingat, sejarawan dilarang memanipulasi fakta atau angka tahun.', 'error');
+      }
+    }
+
+    // Inisialisasi elemen dinamis tiap kali tab Misi dibuka
+    function initMisiState(modId) {
+      if (modId === 'mod1') {
+        hotspotVisited = new Set();
+      } else if (modId === 'mod2') {
+        renderKronoList();
+        renderLensaCases();
+      } else if (modId === 'mod3') {
+        renderM3Lab();
+      } else if (modId === 'mod4') {
+        renderM4Activities();
+      }
+    }
+
+    /*************************************************************************
+     * 10. BOOTSTRAP APPLICATION
+     *************************************************************************/
+    window.addEventListener('DOMContentLoaded', () => {
+      updateHUD();
+      renderHome();
+      checkOnboardingGate();
+    });
+  </script>
+</body>
+</html>
